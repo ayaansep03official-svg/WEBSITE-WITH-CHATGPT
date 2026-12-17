@@ -15,6 +15,7 @@ export async function onRequest({ request, env }) {
   if (!env.VISITOR_DB) return json({ error: "Counter database is not configured." }, 503);
 
   const origin = request.headers.get("Origin");
+  if (request.method === "POST" && !origin) return json({ error: "Origin required." }, 403);
   if (origin) {
     try {
       if (new URL(origin).host !== new URL(request.url).host) {
