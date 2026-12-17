@@ -1280,7 +1280,8 @@
   // ----- Routing: unknown addresses show the 404 page -----
   (function () {
     const BASE = '/genxultra-coding-zone';
-    const KNOWN = ['', 'home', 'about', 'skills', 'projects', 'youtube'];
+    // Build valid routes from the actual page sections so new sections (like Gaming) never trigger a false 404.
+    const KNOWN = ['', ...Array.from(document.querySelectorAll('main section[id]'), section => section.id)];
     const nf = document.getElementById('notFound');
     const homeBtn = document.getElementById('nfHome');
     function outsideBase() {
