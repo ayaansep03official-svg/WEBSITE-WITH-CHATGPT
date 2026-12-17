@@ -738,9 +738,6 @@
   @media (max-width: 720px) { .gz-arena { margin-top: 28px; } .gz-panel, .ttt-panel { scroll-margin-top: 130px; } }
 </style>
   <meta name="google-site-verification" content="zV1WijPO292V49ZOELojX_6oVyMWax5L0Q9oUkVjyQw">
-  <script src="/_sdk/a1219ff422344e73.data_sdk.js" type="text/javascript" integrity="sha512-PXorToP7WapalITtGFIQWwFjuQv59yvgXSPcvOm+HvTcHoNoXLWf7lz5/aDIVy6qazV6V0qRmm/5nrA8083iOw=="></script>
-  <script src="/_sdk/96f28ea4ed2de0bf.editing_sdk.js" type="text/javascript" integrity="sha512-nvLs3INl8PmoYVKnkSr+y3P72N7/5uoe5vC0yVGhRwNwMmz9+wUXjOkwFAbLKpuqnZtNOB6upVxWZdWDdVZvHg=="></script>
-  <script src="/_sdk/2c01dc68ee0c51d1.resizing_sdk.js" type="text/javascript" integrity="sha512-KUUQoVNku5mungL7O+6wdkBqHZdbPnAWw0cEbgXijq5vEWO/cC4Xqm57FuJzqlKHqJHJnqgwEfrLsc3jFoAzLA=="></script>
  </head>
  <body>
   <div class="visitor-bar" id="visitorBar" aria-live="polite">
@@ -1306,25 +1303,27 @@
     route();
   })();
 
-  // ----- Unique visitor counter (shared Canva Sheet through the Data SDK) -----
+  // ----- Cloudflare Pages visitor counter (D1-backed API) -----
   (function () {
     const el = document.getElementById('visitCount');
-    const LIMIT = 999; // the sheet holds up to 999 records
+    const STORAGE_KEY = 'gx-visitor-id';
+    const API = '/api/visits';
     const store = {
       get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
       set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
     };
     function show(n) {
       el.classList.remove('muted');
-      el.textContent = n >= LIMIT ? LIMIT + '+' : n.toLocaleString('en-US');
+      el.textContent = Number(n).toLocaleString('en-US');
     }
-    function unavailable() { el.classList.add('muted'); el.textContent = 'Counter unavailable'; }
+    function unavailable() {
+      el.classList.add('muted');
+      el.textContent = 'Counter unavailable';
+    }
     function isBot() {
       return !!navigator.webdriver ||
         /bot|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|curl|wget|python|httpclient|monitor/i.test(navigator.userAgent);
     }
-    // Every visitor ID is a random version-4 UUID; anything else is refused before it is written
-    const VALID_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     function newId() {
       if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
       return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
@@ -1332,26 +1331,37 @@
         return (c === 'x' ? r : (r & 3 | 8)).toString(16);
       });
     }
-    let count = null;
-    const handler = {
-      onDataChanged(data) { count = data.length; show(count); }
-    };
-
     async function run() {
-      if (!window.dataSdk) { unavailable(); return; }
-      let init;
-      try { init = await window.dataSdk.init(handler); } catch (e) { init = null; }
-      if (!init || !init.isOk) { unavailable(); return; }
-
-      // Count each browser once: skip admins, automated browsers and browsers already counted
-      if (isBot() || store.get('gx-visitor-id')) return;
-      if (count !== null && count >= LIMIT) return;
-      const id = newId();
-      if (!VALID_ID.test(id)) return;
       try {
-        const res = await window.dataSdk.create({ visitor_id: id });
-        if (res && res.isOk) store.set('gx-visitor-id', id);
-      } catch (e) { /* not counted; the total stays accurate */ }
+        let visitorId = store.get(STORAGE_KEY);
+        if (!visitorId && !isBot()) {
+          visitorId = newId();
+          const response = await fetch(API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ visitor_id: visitorId }),
+            credentials: 'same-origin',
+            cache: 'no-store'
+          });
+          if (!response.ok) throw new Error('Visit could not be recorded');
+          store.set(STORAGE_KEY, visitorId);
+          const data = await response.json();
+          if (!Number.isFinite(data.total)) throw new Error('Invalid counter response');
+          show(data.total);
+          return;
+        }
+        const response = await fetch(API, {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+        if (!response.ok) throw new Error('Counter unavailable');
+        const data = await response.json();
+        if (!Number.isFinite(data.total)) throw new Error('Invalid counter response');
+        show(data.total);
+      } catch (error) {
+        unavailable();
+      }
     }
     run();
   })();
