@@ -59,7 +59,7 @@ export async function onRequest({ request, env }) {
   const authenticated = await validSession(request, env.QUIZ_ADMIN_SECRET || "");
   if (request.method === "GET") {
     try {
-      const rows = await env.QUIZ_DB.prepare("SELECT day, title FROM quizzes ORDER BY day ASC").all();
+      const rows = await env.QUIZ_DB.prepare("SELECT day, title, video_url FROM quizzes ORDER BY day ASC").all();
       return json({ quizzes: rows.results || [], authenticated });
     } catch { return json({ error: "Unable to load quizzes. Check the D1 table setup." }, 503); }
   }
@@ -90,11 +90,15 @@ export async function onRequest({ request, env }) {
     if (body?.action !== "save") return json({ error: "Unknown action." }, 400);
     const day = Number(body.day);
     const title = typeof body.title === "string" ? body.title.trim() : "";
+    const videoUrl = typeof body.videoUrl === "string" ? body.videoUrl.trim() : "";
     if (!Number.isInteger(day) || day < DAY_MIN || day > DAY_MAX) return json({ error: "Choose a day from 1 to 365." }, 400);
     if (!title || title.length > 100) return json({ error: "Quiz title must be 1–100 characters." }, 400);
+    let parsedVideo;
+    try { parsedVideo = new URL(videoUrl); } catch { return json({ error: "Enter a valid YouTube video URL." }, 400); }
+    if (!["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(parsedVideo.hostname.toLowerCase()) || !["https:", "http:"].includes(parsedVideo.protocol)) return json({ error: "Use a YouTube video link (youtube.com or youtu.be)." }, 400);
     try {
-      await env.QUIZ_DB.prepare("INSERT INTO quizzes (day, title) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET title = excluded.title, updated_at = CURRENT_TIMESTAMP").bind(day, title).run();
-      return json({ ok: true, day, title });
+      await env.QUIZ_DB.prepare("INSERT INTO quizzes (day, title, video_url) VALUES (?, ?, ?) ON CONFLICT(day) DO UPDATE SET title = excluded.title, video_url = excluded.video_url, updated_at = CURRENT_TIMESTAMP").bind(day, title, videoUrl).run();
+      return json({ ok: true, day, title, videoUrl });
     } catch { return json({ error: "Could not save quiz. Check the D1 table setup." }, 503); }
   }
 
