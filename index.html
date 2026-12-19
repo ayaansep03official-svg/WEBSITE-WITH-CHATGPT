@@ -363,7 +363,8 @@
     .hero { animation: heroDepth linear both; animation-timeline: scroll(root); animation-range: 0px 60vh; }
     .yt::before { animation: glowParallax linear both; animation-timeline: view(); }
   }
-  @media (prefers-reduced-motion: reduce) {
+  .home-quiz-brain img{display:block;width:180px;height:152px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(145,91,255,.65));animation:homeQuizFloat 3.8s ease-in-out infinite}.home-quiz-brain{width:190px;height:160px;margin:0 auto 12px;padding:0;background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible}
+@media (prefers-reduced-motion: reduce) {
     section, .visual, .yt::before { animation: none !important; translate: none; rotate: none; scale: none; opacity: 1; }
   }
 
@@ -1090,7 +1091,7 @@
        <span class="home-quiz-float home-quiz-braces" aria-hidden="true">{ }</span>
        <span class="home-quiz-float home-quiz-python" aria-hidden="true">Python</span>
        <div class="home-quiz-hero-content">
-        <div class="home-quiz-brain" aria-hidden="true">🧠</div>
+        <div class="home-quiz-brain" aria-hidden="true"><img src="/brain-neon.svg" alt="" width="180" height="152"></div>
         <div class="home-quiz-kicker">// LEVEL UP YOUR KNOWLEDGE</div>
         <h3><span>LEVEL UP YOUR</span><br><span>CODING SKILLS</span></h3>
         <p>Watch a lesson, explore the topic, and challenge what you know. Start your Python learning journey one day at a time.</p>
