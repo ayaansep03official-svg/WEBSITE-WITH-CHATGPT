@@ -141,7 +141,7 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
   if(message.length<10){status.textContent='Please describe the problem in at least 10 characters.';return;}
   button.disabled=true;status.textContent='Sending your help request…';
   try{
-   const response=await fetch('/api/help',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name,message,website})});
+   const response=await fetch('/api/quizzes/help',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name,message,website})});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||'Could not send your request. Please try again.');
    form.reset();status.textContent='✓ Your help request has been sent. Thank you!';
