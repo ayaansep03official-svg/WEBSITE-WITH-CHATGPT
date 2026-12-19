@@ -19,7 +19,7 @@ button,.btn{display:inline-flex;justify-content:center;align-items:center;gap:8p
 .help-ticket{margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.035)}
 .help-ticket-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .help-ticket-name{font-weight:800}.help-ticket-date{font-size:12px;color:var(--muted)}
-.help-ticket-message{margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:#eef0ff}
+.help-ticket-message{margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:#eef0ff}\n.help-reply-box{width:100%;min-height:85px;margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b1030;color:var(--text);font:inherit;resize:vertical}\n.help-reply-existing{padding:12px;border-radius:12px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;color:#bae6fd;font-size:13px}
 .help-ticket-actions{display:flex;gap:8px;flex-wrap:wrap}.help-status-badge{font-size:11px;font-weight:800;padding:6px 9px;border-radius:99px;background:rgba(168,85,247,.16);color:#d8b4fe}
 
 </style>
@@ -62,12 +62,19 @@ async function loadHelpRequests(){
   for(const item of requests){
    const card=document.createElement('article');card.className='help-ticket';
    const top=document.createElement('div');top.className='help-ticket-top';
-   const who=document.createElement('strong');who.className='help-ticket-name';who.textContent=item.name||'Anonymous visitor';
+   const who=document.createElement('strong');who.className='help-ticket-name';who.textContent=(item.name||'Anonymous visitor')+' · Ticket '+(item.ticket_code||'LEGACY');
    const date=document.createElement('span');date.className='help-ticket-date';date.textContent=item.created_at||'Date unavailable';
    const badge=document.createElement('span');badge.className='help-status-badge';badge.textContent=item.status==='resolved'?'RESOLVED':'OPEN';
    top.append(who,date,badge);
    const message=document.createElement('div');message.className='help-ticket-message';message.textContent=item.message;
    const actions=document.createElement('div');actions.className='help-ticket-actions';
+   if(item.reply){
+    const existing=document.createElement('div');existing.className='help-reply-existing';existing.textContent='Your reply: '+item.reply+(item.replied_at?' · '+item.replied_at:'');card.append(existing);
+   }
+   const replyBox=document.createElement('textarea');replyBox.className='help-reply-box';replyBox.maxLength=2000;replyBox.placeholder='Write your reply to this user…';replyBox.value=item.reply||'';
+   const sendReply=document.createElement('button');sendReply.textContent=item.reply?'Update Reply':'Send Reply';
+   sendReply.addEventListener('click',async()=>{if(!replyBox.value.trim()){alert('Write a reply first.');return;}sendReply.disabled=true;try{await api('/api/quizzes/help?id='+item.id,{method:'PATCH',body:JSON.stringify({reply:replyBox.value})});await loadHelpRequests();}catch(e){$('helpAdminStatus').textContent=e.message;sendReply.disabled=false;}});
+   actions.append(sendReply);
    if(item.status!=='resolved'){
     const resolve=document.createElement('button');resolve.className='secondary';resolve.textContent='✓ Mark resolved';
     resolve.addEventListener('click',async()=>{resolve.disabled=true;try{await api('/api/quizzes/help?id='+item.id,{method:'PATCH',body:JSON.stringify({status:'resolved'})});await loadHelpRequests();}catch(e){$('helpAdminStatus').textContent=e.message;resolve.disabled=false;}});
@@ -75,7 +82,7 @@ async function loadHelpRequests(){
    }
    const del=document.createElement('button');del.className='danger';del.textContent='Delete';
    del.addEventListener('click',async()=>{if(!confirm('Delete this help request?'))return;del.disabled=true;try{await api('/api/quizzes/help?id='+item.id,{method:'DELETE'});await loadHelpRequests();}catch(e){$('helpAdminStatus').textContent=e.message;del.disabled=false;}});
-   actions.append(del);card.append(top,message,actions);box.append(card);
+   actions.append(del);card.append(top,message,replyBox,actions);box.append(card);
   }
  }catch(error){$('helpAdminStatus').textContent=error.message||'Could not load help requests.';}
 }
