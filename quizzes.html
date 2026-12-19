@@ -28,30 +28,6 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
 @media(max-width:600px){.hero-premium{min-height:390px;padding:36px 16px}.symbol-code{left:3%;top:12%;font-size:1.5rem}.symbol-braces{right:3%;top:15%;font-size:1.8rem}.symbol-python{right:5%;bottom:8%;font-size:.9rem}.brain-3d{width:84px;height:84px;font-size:3rem;border-radius:25px}.hero-premium h1{font-size:clamp(2.15rem,10vw,3.3rem)}.hero{padding:30px 17px;border-radius:23px}.hero-icon{width:70px;height:70px;font-size:2.6rem;border-radius:21px}.wrap{width:min(100% - 26px,960px);padding-top:20px}.top{margin-bottom:42px}.brand{font-size:.9rem}.back,.theme-toggle{padding:9px 11px;font-size:.8rem}.stats{gap:8px}.stat{padding:14px 7px;border-radius:15px}.stat-value{font-size:1.45rem}.stat-label{font-size:.7rem}.panel{padding:0;border-radius:0}.panel-head{padding:15px;margin-bottom:14px}.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.day-group{padding:11px}.day-badge{min-width:90px;padding:9px 11px}.quiz-item{padding:9px}.open-tag{font-size:.64rem;padding:5px 8px}}
 @media(max-width:390px){.list{grid-template-columns:1fr}}\n@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
-.ai-assistant-area{display:flex;justify-content:flex-end;margin:18px 0 0}
-.ai-assistant-btn{display:inline-flex;align-items:center;gap:9px;padding:11px 17px;border:1px solid rgba(164,92,255,.42);border-radius:999px;background:linear-gradient(110deg,rgba(132,75,220,.22),rgba(30,181,204,.14)),var(--panel);color:var(--text);font:inherit;font-size:.86rem;font-weight:800;cursor:pointer;box-shadow:0 8px 26px rgba(104,65,190,.16);backdrop-filter:blur(14px);transition:transform .22s,border-color .22s,box-shadow .22s}
-.ai-assistant-btn:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 12px 30px rgba(104,65,190,.25)}
-.ai-assistant-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:4px}
-.ai-modal[hidden]{display:none}
-.ai-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(3,5,18,.72);backdrop-filter:blur(9px)}
-.ai-window{width:min(520px,100%);height:min(680px,calc(100dvh - 32px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(164,92,255,.42);border-radius:24px;background:var(--bg);box-shadow:0 28px 90px #0009}
-.ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;border-bottom:1px solid var(--line);background:linear-gradient(110deg,rgba(132,75,220,.2),rgba(30,181,204,.12))}
-.ai-title{display:flex;align-items:center;gap:11px;font-weight:900}.ai-avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#8747db,#159fbd);font-size:1.2rem}
-.ai-title small{display:block;margin-top:3px;color:var(--muted);font-size:.72rem;font-weight:600}
-.ai-close{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:var(--tile);color:var(--text);font-size:1.2rem;cursor:pointer}
-.ai-messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:18px}
-.ai-msg{max-width:88%;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--tile);font-size:.9rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.ai-msg.user{align-self:flex-end;border-color:rgba(56,217,237,.32);background:linear-gradient(120deg,rgba(132,75,220,.25),rgba(35,190,211,.14))}
-.ai-msg.assistant{align-self:flex-start}
-.ai-msg.pending{color:var(--muted);font-style:italic}
-.ai-compose{display:flex;gap:9px;padding:13px;border-top:1px solid var(--line);background:var(--panel)}
-.ai-input{flex:1;min-width:0;resize:none;max-height:110px;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--tile);color:var(--text);font:inherit;font-size:.9rem;outline:none}
-.ai-input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(164,92,255,.12)}
-.ai-send{min-width:76px;padding:0 15px;border:0;border-radius:14px;background:linear-gradient(110deg,#8747db,#168fae);color:white;font-weight:900;cursor:pointer}
-.ai-send:disabled{opacity:.55;cursor:not-allowed}
-.ai-note{padding:0 15px 11px;color:var(--muted);font-size:.68rem;text-align:center;background:var(--panel)}
-@media(max-width:600px){.ai-modal{padding:0}.ai-window{width:100%;height:100dvh;max-height:100dvh;border-radius:0}.ai-messages{padding:14px}.ai-assistant-area{margin-top:14px}}
-@media(prefers-reduced-motion:reduce){.ai-assistant-btn{transition:none}}
 </style>
 </head>
 <body>
@@ -75,66 +51,13 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
   <div class="list" id="quizList" aria-live="polite"><div class="state">Loading quiz topics…</div></div>
  </main>
  <div class="foot">© GenXultra Coding Zone · Keep learning, one day at a time.</div>
- <div class="ai-assistant-area"><button class="ai-assistant-btn" id="aiAssistantBtn" type="button"><span aria-hidden="true">✦</span> Ask Python AI <span aria-hidden="true">↗</span></button></div>
- <section class="ai-modal" id="aiModal" hidden>
-  <div class="ai-window" role="dialog" aria-modal="true" aria-labelledby="aiDialogTitle">
-   <div class="ai-head">
-    <div class="ai-title"><span class="ai-avatar" aria-hidden="true">🤖</span><span id="aiDialogTitle">GenXultra AI Assistant<small>Python learning helper · Beginner friendly</small></span></div>
-    <button class="ai-close" id="aiClose" type="button" aria-label="Close assistant">×</button>
-   </div>
-   <div class="ai-messages" id="aiMessages" aria-live="polite">
-    <div class="ai-msg assistant">Hi! 👋 I'm your Python learning assistant. Ask me about Python basics, code errors, or beginner projects. You can write in Bangla, Banglish, or English!</div>
-   </div>
-   <form class="ai-compose" id="aiForm">
-    <textarea class="ai-input" id="aiInput" rows="1" maxlength="1200" placeholder="Ask a Python question..." aria-label="Your message"></textarea>
-    <button class="ai-send" id="aiSend" type="submit">Send ↑</button>
-   </form>
-   <div class="ai-note">Please don't share passwords or private information. Replies may occasionally be incorrect.</div>
-  </div>
- </section>
-</div>
+
 <script>
 (function(){
  const root=document.documentElement,button=document.getElementById('themeToggle');
  let saved='dark';try{saved=localStorage.getItem('gx-quiz-theme')||'dark';}catch{}
  function setTheme(theme){root.dataset.theme=theme;button.textContent=theme==='dark'?'☀️ Light':'🌙 Dark';button.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');try{localStorage.setItem('gx-quiz-theme',theme);}catch{}}
  setTheme(saved==='light'?'light':'dark');
- const aiButton=document.getElementById('aiAssistantBtn');
- const aiModal=document.getElementById('aiModal');
- const aiClose=document.getElementById('aiClose');
- const aiForm=document.getElementById('aiForm');
- const aiInput=document.getElementById('aiInput');
- const aiSend=document.getElementById('aiSend');
- const aiMessages=document.getElementById('aiMessages');
- const chatHistory=[];
- let busy=false;
- function openAssistant(){aiModal.hidden=false;document.body.style.overflow='hidden';aiInput.focus();}
- function closeAssistant(){aiModal.hidden=true;document.body.style.overflow='';aiButton.focus();}
- function addMessage(role,content,extraClass=''){
-  const node=document.createElement('div');node.className='ai-msg '+role+(extraClass?' '+extraClass:'');node.textContent=content;aiMessages.append(node);aiMessages.scrollTop=aiMessages.scrollHeight;return node;
- }
- aiButton.addEventListener('click',openAssistant);
- aiClose.addEventListener('click',closeAssistant);
- aiModal.addEventListener('click',event=>{if(event.target===aiModal)closeAssistant();});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!aiModal.hidden)closeAssistant();});
- aiForm.addEventListener('submit',async event=>{
-  event.preventDefault();if(busy)return;
-  const message=aiInput.value.trim();if(!message)return;
-  aiInput.value='';addMessage('user',message);chatHistory.push({role:'user',content:message});
-  const pending=addMessage('assistant','Thinking…','pending');
-  busy=true;aiSend.disabled=true;aiInput.disabled=true;
-  try{
-   const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({message,history:chatHistory.slice(-8)})});
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data.error||'The assistant is unavailable right now.');
-   const reply=typeof data.reply==='string'&&data.reply.trim()?data.reply.trim():'I could not create a reply. Please try again.';
-   pending.textContent=reply;pending.classList.remove('pending');chatHistory.push({role:'assistant',content:reply});
-  }catch(error){
-   pending.textContent=error.message||'Something went wrong. Please try again.';pending.classList.remove('pending');
-  }finally{
-   busy=false;aiSend.disabled=false;aiInput.disabled=false;aiInput.focus();aiMessages.scrollTop=aiMessages.scrollHeight;
-  }
- });
  button.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));
 })();
 (async function(){
