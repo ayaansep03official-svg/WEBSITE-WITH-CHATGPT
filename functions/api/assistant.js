@@ -85,14 +85,24 @@ SCOPE:
       temperature: 0.35
     });
 
-    const answer = result?.choices?.[0]?.message?.content;
+    // Workers AI models may return either an OpenAI-style choices array
+    // or a direct { response: "..." } payload through the binding.
+    const answer =
+      result?.choices?.[0]?.message?.content ??
+      result?.choices?.[0]?.text ??
+      result?.response ??
+      result?.output_text ??
+      result?.result?.response;
+
     if (typeof answer !== "string" || !answer.trim()) {
-      return json({ error: "I couldn't create a reply just now. Please try again." }, 502);
+      console.error("Workers AI returned an unexpected response shape.");
+      return json({ error: "The AI service returned an empty response. Please try again." }, 502);
     }
 
     return json({ reply: answer.trim() });
   } catch (error) {
-    // Keep provider details out of the public response.
+    // Log technical details privately in Cloudflare logs, not in the browser.
+    console.error("Workers AI request failed:", error?.message || error);
     return json({ error: "The AI is temporarily busy. Please try again in a moment." }, 502);
   }
 }
