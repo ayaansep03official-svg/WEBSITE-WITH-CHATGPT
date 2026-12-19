@@ -1094,18 +1094,13 @@
         <div class="home-quiz-kicker">// LEVEL UP YOUR KNOWLEDGE</div>
         <h3><span>LEVEL UP YOUR</span><br><span>CODING SKILLS</span></h3>
         <p>Watch a lesson, explore the topic, and challenge what you know. Start your Python learning journey one day at a time.</p>
-        <a class="home-quiz-start" href="#home-quiz-library"><span>EXPLORE QUIZZES</span><b aria-hidden="true">↓</b></a>
+        <a class="home-quiz-start" href="/quizzes.html"><span>OPEN QUIZ PAGE</span><b aria-hidden="true">↗</b></a>
         <div class="home-quiz-tags"><span>🐍 Python Learning</span><span>🧠 Daily Challenges</span><span>🚀 Beginner Friendly</span></div>
        </div>
       </div>
-      <div class="home-quiz-stats reveal" aria-label="Quiz statistics">
-       <article class="glass"><span>📚</span><strong id="homeQuizTotal">—</strong><small>Published quizzes</small></article>
-       <article class="glass"><span>▶️</span><strong id="homeQuizVideos">—</strong><small>Video lessons</small></article>
-       <article class="glass"><span>🗓️</span><strong id="homeQuizLatest">—</strong><small>Latest day added</small></article>
-      </div>
-      <div class="home-quiz-library glass reveal" id="home-quiz-library">
-       <div class="home-quiz-list-heading"><span aria-hidden="true">🧠</span><div><h3>Daily Video Quizzes</h3><p>Choose a day, watch the lesson, and answer in the YouTube comments.</p></div></div>
-       <div class="home-quiz-list" id="homeQuizList" aria-live="polite"><p class="home-quiz-state">Loading Python quiz topics…</p></div>
+      <div class="home-quiz-action glass reveal">
+       <p>Ready to test what you have learned? Open the dedicated Python quiz page and choose a daily lesson.</p>
+       <a class="home-quiz-start" href="/quizzes.html"><span>OPEN QUIZ PAGE</span><b aria-hidden="true">↗</b></a>
       </div>
      </div>
     </section>
@@ -2036,36 +2031,6 @@
     Object.values(GAMES).forEach(g => document.querySelectorAll('[data-best="' + g.id + '"]').forEach(el => el.textContent = bestText(g)));
   })();
 </script>
- <script>
-  // Load public Python quiz topics directly inside the homepage Quiz Zone.
-  (async function loadHomeQuizTopics(){
-    const list=document.getElementById('homeQuizList');
-    if(!list)return;
-    const total=document.getElementById('homeQuizTotal');
-    const videos=document.getElementById('homeQuizVideos');
-    const latest=document.getElementById('homeQuizLatest');
-    const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    try{
-      const response=await fetch('/api/quizzes',{headers:{'Accept':'application/json'}});
-      const data=await response.json();
-      if(!response.ok)throw new Error(data.error||'Could not load quizzes');
-      const quizzes=Array.isArray(data.quizzes)?data.quizzes:[];
-      quizzes.sort((a,b)=>Number(a.day)-Number(b.day));
-      total.textContent=quizzes.length;
-      videos.textContent=quizzes.filter(q=>typeof q.video_url==='string'&&q.video_url.trim()).length;
-      latest.textContent=quizzes.length?'Day '+Math.max(...quizzes.map(q=>Number(q.day)||0)):'—';
-      if(!quizzes.length){list.innerHTML='<p class="home-quiz-state">No Python quizzes have been published yet. Check back soon!</p>';return;}
-      list.innerHTML=quizzes.map(q=>{
-        const hasVideo=typeof q.video_url==='string'&&q.video_url.trim();
-        const rowStart=hasVideo?'<a class="home-quiz-row" href="'+escapeText(q.video_url)+'" target="_blank" rel="noopener noreferrer" aria-label="Watch Day '+Number(q.day)+' video">':'<div class="home-quiz-row">';
-        const rowEnd=hasVideo?'</a>':'</div>';
-        return rowStart+'<span class="home-quiz-day">DAY '+Number(q.day)+'</span><span class="home-quiz-info"><span class="home-quiz-title">'+escapeText(q.title)+'</span><span class="home-quiz-sub">'+(hasVideo?'Watch lesson · Answer in comments':'Video link coming soon')+'</span></span>'+(hasVideo?'<span class="home-quiz-watch">WATCH ↗</span>':'')+rowEnd;
-      }).join('');
-    }catch(error){
-      total.textContent='—';videos.textContent='—';latest.textContent='—';
-      list.innerHTML='<p class="home-quiz-state">Quiz topics are temporarily unavailable. Please try again later.</p>';
-    }
-  })();
-  </script>
+
 </body>
 </html>
