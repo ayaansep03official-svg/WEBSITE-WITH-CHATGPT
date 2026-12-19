@@ -1070,11 +1070,14 @@
        <h2 class="section-title">Quiz Zone</h2>
        <p>Test your coding knowledge with quick interactive quizzes.</p>
       </div>
-      <div class="glass" style="max-width:620px;margin:0 auto;padding:30px;text-align:center;border-radius:24px">
-       <div style="font-size:2.4rem;margin-bottom:12px" aria-hidden="true">🧠</div>
-       <h3 style="font-size:1.35rem;margin-bottom:8px">Ready to take a quiz?</h3>
-       <p style="color:var(--muted);margin-bottom:20px">The quiz button is here. The quiz experience can be added next.</p>
-       <button class="btn btn-primary" id="startQuizBtn" type="button">Start Quiz</button>
+      <div class="glass" style="max-width:760px;margin:0 auto;padding:30px;border-radius:24px">
+       <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px">
+        <div><div style="font-size:2rem" aria-hidden="true">🧠</div><h3 style="font-size:1.35rem">Video Learning Quizzes</h3><p style="color:var(--muted)">Choose a day and explore the quiz topic from each video.</p></div>
+        <a class="btn btn-primary" href="/admin.html">Admin Panel</a>
+       </div>
+       <div id="publicQuizList" aria-live="polite" style="display:grid;gap:12px">
+        <p style="color:var(--muted)">Loading quizzes…</p>
+       </div>
       </div>
      </div>
     </section>
@@ -2005,5 +2008,23 @@
     Object.values(GAMES).forEach(g => document.querySelectorAll('[data-best="' + g.id + '"]').forEach(el => el.textContent = bestText(g)));
   })();
 </script>
- </body>
+ <script>
+  // Public quiz list: day and title only. No scores or answer tracking.
+  (async function loadPublicQuizzes(){
+    const box=document.getElementById('publicQuizList');
+    if(!box)return;
+    try{
+      const res=await fetch('/api/quizzes',{headers:{'Accept':'application/json'}});
+      const data=await res.json();
+      if(!res.ok) throw new Error(data.error||'Could not load quizzes');
+      if(!Array.isArray(data.quizzes)||!data.quizzes.length){
+        box.innerHTML='<p style="color:var(--muted)">No quizzes published yet. New video quizzes will appear here.</p>';
+        return;
+      }
+      box.innerHTML=data.quizzes.map(q=>'<article class="glass" style="padding:16px 18px;border-radius:16px;display:flex;align-items:center;gap:14px"><span style="flex:0 0 auto;border-radius:12px;padding:9px 12px;background:rgba(168,85,247,.16);color:var(--purple-soft);font-weight:800">DAY '+Number(q.day)+'</span><div style="min-width:0"><strong style="display:block;overflow-wrap:anywhere">'+escapeQuizText(q.title)+'</strong><span style="color:var(--muted);font-size:.85rem">Video quiz topic</span></div></article>').join('');
+    }catch(e){box.innerHTML='<p style="color:var(--muted)">Quiz list is temporarily unavailable.</p>';}
+    function escapeQuizText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  })();
+  </script>
+</body>
 </html>
