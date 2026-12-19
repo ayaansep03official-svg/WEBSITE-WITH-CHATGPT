@@ -66,6 +66,23 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
    <button class="help-submit" id="helpSubmit" type="submit">Send Help Request ↗</button>
    <div class="help-status" id="helpStatus" role="status" aria-live="polite"></div>
   </form>
+  <div style="height:1px;background:var(--line);margin:22px 0"></div>
+  <h3 style="margin:0 0 7px">📬 Check Support Inbox</h3>
+  <p>Already sent a request? Enter the Ticket ID and private Access Code you received to see the admin's reply.</p>
+  <form class="help-form" id="supportInboxForm">
+   <input id="supportTicket" maxlength="8" required placeholder="Ticket ID (8 characters)" autocomplete="off">
+   <input id="supportAccess" maxlength="24" required placeholder="Private Access Code (24 characters)" autocomplete="off">
+   <button class="help-submit" id="checkSupportBtn" type="submit">Check My Reply ↗</button>
+  </form>
+  <div class="help-status" id="supportInboxStatus" role="status" aria-live="polite"></div>
+  <article id="supportInboxResult" style="display:none;margin-top:14px;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--tile)">
+   <strong id="supportTicketHeading"></strong>
+   <p id="supportOriginalMessage" style="white-space:pre-wrap;margin:10px 0"></p>
+   <div style="padding:12px;border-radius:11px;background:rgba(56,217,237,.08);border:1px solid rgba(56,217,237,.2)">
+    <strong>Admin Reply</strong><p id="supportReplyText" style="white-space:pre-wrap;margin:7px 0 0"></p>
+   </div>
+   <small id="supportReplyStatus" style="display:block;margin-top:10px;color:var(--muted)"></small>
+  </article>
  </section>
 
  <div class="foot">© GenXultra Coding Zone · Keep learning, one day at a time.</div>
@@ -144,11 +161,38 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
    const response=await fetch('/api/quizzes/help',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name,message,website})});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||'Could not send your request. Please try again.');
-   form.reset();status.textContent='✓ Your help request has been sent. Thank you!';
+   form.reset();
+   status.textContent='✓ Request sent! Save these details to check the admin reply: Ticket ID '+data.ticketCode+' | Access Code '+data.accessCode+'. Keep the Access Code private; it cannot be recovered.';
   }catch(error){status.textContent=error.message||'Something went wrong. Please try again.';}
   finally{button.disabled=false;}
  });
 })();
+
+(function(){
+ const form=document.getElementById('supportInboxForm');
+ if(!form)return;
+ const button=document.getElementById('checkSupportBtn');
+ const status=document.getElementById('supportInboxStatus');
+ const result=document.getElementById('supportInboxResult');
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();button.disabled=true;status.textContent='Checking your support inbox…';result.style.display='none';
+  const ticket=document.getElementById('supportTicket').value.trim().toUpperCase();
+  const access=document.getElementById('supportAccess').value.trim().toLowerCase();
+  try{
+   const response=await fetch('/api/quizzes/help?ticket='+encodeURIComponent(ticket)+'&access='+encodeURIComponent(access),{headers:{'Accept':'application/json'}});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'Could not find this support ticket.');
+   const item=data.ticket;
+   document.getElementById('supportTicketHeading').textContent='Ticket '+item.ticket_code+' · '+(item.status==='resolved'?'Resolved':'Open');
+   document.getElementById('supportOriginalMessage').textContent='Your message: '+item.message;
+   document.getElementById('supportReplyText').textContent=item.reply||'No reply yet. Please check again later.';
+   document.getElementById('supportReplyStatus').textContent=item.replied_at?'Last reply: '+item.replied_at:'Our team has not replied yet.';
+   result.style.display='block';status.textContent='Your private support ticket was found.';
+  }catch(error){status.textContent=error.message||'Something went wrong.';}
+  finally{button.disabled=false;}
+ });
+})();
+
 </script>
 
 </body>
