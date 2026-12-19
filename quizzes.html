@@ -68,31 +68,18 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
    <div class="help-status" id="helpStatus" role="status" aria-live="polite"></div>
   </form>
   <div class="ticket-result" id="ticketResult" aria-live="polite">
-   <h3>✅ Your support ticket is ready!</h3>
-   <p>Copy and save these details. You will need both to check the admin reply.</p>
-   <div class="ticket-row"><div><small>Ticket ID</small><div class="ticket-value" id="createdTicketCode"></div></div><button class="copy-ticket" type="button" data-copy="createdTicketCode">📋 Copy Ticket ID</button></div>
-   <div class="ticket-row"><div><small>Private Access Code</small><div class="ticket-value" id="createdAccessCode"></div></div><button class="copy-ticket" type="button" data-copy="createdAccessCode">📋 Copy Access Code</button></div>
-   <button class="copy-ticket" type="button" id="copyBothTicketDetails" style="margin-top:12px">📋 Copy Both Details</button>
-   <button class="copy-ticket" type="button" id="downloadTicketDetails" style="margin-top:12px;margin-left:7px">⬇️ Download Ticket Details (.txt)</button>
-   <p class="ticket-note">🔒 Keep your Access Code private. Anyone with both details may be able to view your support conversation. It cannot be recovered if lost.</p>
+   <h3>✅ Your support request has been sent!</h3>
+   <p>Your ticket is automatically saved in this browser. Open <strong>My Support Tickets</strong> below anytime to check the admin's reply—no codes to copy or remember.</p>
   </div>
   <div style="height:1px;background:var(--line);margin:22px 0"></div>
-  <h3 style="margin:0 0 7px">📬 Check Support Inbox</h3>
-  <p>Already sent a request? Enter the Ticket ID and private Access Code you received to see the admin's reply.</p>
-  <form class="help-form" id="supportInboxForm">
-   <input id="supportTicket" maxlength="8" required placeholder="Ticket ID (8 characters)" autocomplete="off">
-   <input id="supportAccess" maxlength="24" required placeholder="Private Access Code (24 characters)" autocomplete="off">
-   <button class="help-submit" id="checkSupportBtn" type="submit">Check My Reply ↗</button>
-  </form>
+  <h3 style="margin:0 0 7px">📬 My Support Tickets</h3>
+  <p>Your tickets are saved privately in this browser on this device. They will appear here automatically.</p>
+  <button class="help-submit" id="refreshSupportTickets" type="button">↻ Refresh My Tickets</button>
   <div class="help-status" id="supportInboxStatus" role="status" aria-live="polite"></div>
-  <article id="supportInboxResult" style="display:none;margin-top:14px;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--tile)">
-   <strong id="supportTicketHeading"></strong>
-   <p id="supportOriginalMessage" style="white-space:pre-wrap;margin:10px 0"></p>
-   <div style="padding:12px;border-radius:11px;background:rgba(56,217,237,.08);border:1px solid rgba(56,217,237,.2)">
-    <strong>Admin Reply</strong><p id="supportReplyText" style="white-space:pre-wrap;margin:7px 0 0"></p>
-   </div>
-   <small id="supportReplyStatus" style="display:block;margin-top:10px;color:var(--muted)"></small>
-  </article>
+  <div id="supportTicketsList" style="display:grid;gap:12px;margin-top:14px">
+   <div class="state">Loading your saved support tickets…</div>
+  </div>
+  <p class="ticket-note">🔒 For privacy, ticket access is saved only in this browser. Clearing browser data or switching devices may remove access. Save your ticket details separately if you need to access it elsewhere.</p>
  </section>
 
  <div class="foot">© GenXultra Coding Zone · Keep learning, one day at a time.</div>
@@ -172,56 +159,62 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||'Could not send your request. Please try again.');
    form.reset();
-   document.getElementById('createdTicketCode').textContent=data.ticketCode;
-   document.getElementById('createdAccessCode').textContent=data.accessCode;
+   if(!window.gxSaveSupportTicket||!window.gxSaveSupportTicket(data.ticketCode,data.accessCode))throw new Error('Your request was sent, but this browser could not save the ticket. Please allow site storage and keep the ticket details from the previous download if available.');
    document.getElementById('ticketResult').style.display='block';
-   status.textContent='✓ Help request sent successfully! Your Ticket ID and Access Code are shown below.';
+   status.textContent='✓ Help request sent and saved in this browser!';
    document.getElementById('ticketResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+   document.getElementById('refreshSupportTickets').click();
   }catch(error){status.textContent=error.message||'Something went wrong. Please try again.';}
   finally{button.disabled=false;}
  });
 })();
 
 (function(){
- const result=document.getElementById('ticketResult');
- if(!result)return;
- async function copyText(value){
-  try{
-   if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}
-   else{const field=document.createElement('textarea');field.value=value;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Copy unavailable');}
-   return true;
-  }catch{return false;}
- }
- result.addEventListener('click',async event=>{
-  const button=event.target.closest('[data-copy]');
-  if(button){const target=document.getElementById(button.dataset.copy);const original=button.textContent;const ok=await copyText(target.textContent.trim());button.textContent=ok?'✓ Copied!':'Select and copy manually';setTimeout(()=>button.textContent=original,1800);}
-  if(event.target.closest('#copyBothTicketDetails')){const button=event.target.closest('#copyBothTicketDetails');const original=button.textContent;const ticket=document.getElementById('createdTicketCode').textContent.trim();const access=document.getElementById('createdAccessCode').textContent.trim();const ok=await copyText('Ticket ID: '+ticket+'\nAccess Code: '+access);button.textContent=ok?'✓ Both copied!':'Copy unavailable — copy each code';setTimeout(()=>button.textContent=original,1800);}
-  if(event.target.closest('#downloadTicketDetails')){const button=event.target.closest('#downloadTicketDetails');const ticket=document.getElementById('createdTicketCode').textContent.trim();const access=document.getElementById('createdAccessCode').textContent.trim();const contents='GENXULTRA CODING ZONE\nSUPPORT TICKET DETAILS\n\nTicket ID: '+ticket+'\nAccess Code: '+access+'\n\nIMPORTANT: Keep this file private. You need both codes to check your support reply. Anyone with these details may be able to view your support conversation.\n';const blob=new Blob([contents],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='GenXultra-Support-Ticket-'+ticket+'.txt';link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);const original=button.textContent;button.textContent='✓ Download started!';setTimeout(()=>button.textContent=original,1800);}
- });
-})();
-(function(){
- const form=document.getElementById('supportInboxForm');
- if(!form)return;
- const button=document.getElementById('checkSupportBtn');
+ const STORAGE_KEY='gx_saved_support_tickets_v1';
+ const list=document.getElementById('supportTicketsList');
  const status=document.getElementById('supportInboxStatus');
- const result=document.getElementById('supportInboxResult');
- form.addEventListener('submit',async event=>{
-  event.preventDefault();button.disabled=true;status.textContent='Checking your support inbox…';result.style.display='none';
-  const ticket=document.getElementById('supportTicket').value.trim().toUpperCase();
-  const access=document.getElementById('supportAccess').value.trim().toLowerCase();
-  try{
-   const response=await fetch('/api/quizzes/help?ticket='+encodeURIComponent(ticket)+'&access='+encodeURIComponent(access),{headers:{'Accept':'application/json'}});
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data.error||'Could not find this support ticket.');
-   const item=data.ticket;
-   document.getElementById('supportTicketHeading').textContent='Ticket '+item.ticket_code+' · '+(item.status==='resolved'?'Resolved':'Open');
-   document.getElementById('supportOriginalMessage').textContent='Your message: '+item.message;
-   document.getElementById('supportReplyText').textContent=item.reply||'No reply yet. Please check again later.';
-   document.getElementById('supportReplyStatus').textContent=item.replied_at?'Last reply: '+item.replied_at:'Our team has not replied yet.';
-   result.style.display='block';status.textContent='Your private support ticket was found.';
-  }catch(error){status.textContent=error.message||'Something went wrong.';}
-  finally{button.disabled=false;}
- });
+ const refresh=document.getElementById('refreshSupportTickets');
+ if(!list)return;
+ function readTickets(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(value)?value.filter(x=>x&&/^[A-F0-9]{8}$/.test(x.ticketCode||'')&&/^[a-f0-9]{24}$/.test(x.accessCode||'')):[];}catch{return [];}}
+ function saveTickets(items){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(items.slice(0,30)));return true;}catch{return false;}}
+ function makeText(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=text;return el;}
+ async function loadTickets(){
+  const tickets=readTickets();
+  list.replaceChildren();
+  if(!tickets.length){list.append(makeText('div','state','No saved tickets yet. Send a Help Request above and your ticket will appear here automatically.'));return;}
+  status.textContent='Checking '+tickets.length+' saved ticket(s)…';
+  for(const saved of tickets){
+   const card=document.createElement('article');
+   card.style.cssText='padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--tile)';
+   const heading=makeText('strong','', 'Support Ticket '+saved.ticketCode);
+   const body=makeText('p','','Loading ticket details…');body.style.cssText='white-space:pre-wrap;margin:10px 0';
+   const replyBox=document.createElement('div');replyBox.style.cssText='padding:12px;border-radius:11px;background:rgba(56,217,237,.08);border:1px solid rgba(56,217,237,.2)';
+   replyBox.append(makeText('strong','','Admin Reply'));
+   const reply=makeText('p','','Checking for a reply…');reply.style.cssText='white-space:pre-wrap;margin:7px 0 0';replyBox.append(reply);
+   const meta=makeText('small','','');meta.style.cssText='display:block;margin-top:10px;color:var(--muted)';
+   const remove=makeText('button','copy-ticket','Remove from this browser');remove.type='button';remove.style.marginTop='12px';
+   remove.addEventListener('click',()=>{saveTickets(readTickets().filter(x=>x.ticketCode!==saved.ticketCode));loadTickets();});
+   card.append(heading,body,replyBox,meta,remove);list.append(card);
+   try{
+    const response=await fetch('/api/quizzes/help?ticket='+encodeURIComponent(saved.ticketCode)+'&access='+encodeURIComponent(saved.accessCode),{headers:{'Accept':'application/json'}});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||'Could not load this ticket.');
+    const item=data.ticket;
+    body.textContent='Your message: '+item.message;
+    reply.textContent=item.reply||'No reply yet. Please check again later.';
+    heading.textContent='Support Ticket '+item.ticket_code+' · '+(item.status==='resolved'?'Resolved':'Open');
+    meta.textContent=item.replied_at?'Last reply: '+item.replied_at:'Our team has not replied yet.';
+   }catch(error){body.textContent=error.message||'Ticket temporarily unavailable.';reply.textContent='Please try refreshing later.';meta.textContent='This ticket is saved in this browser.';}
+  }
+  status.textContent='Your saved support tickets are up to date.';
+ }
+ window.gxSaveSupportTicket=function(ticketCode,accessCode){
+  const items=readTickets().filter(x=>x.ticketCode!==ticketCode);
+  items.unshift({ticketCode,accessCode,savedAt:new Date().toISOString()});
+  return saveTickets(items);
+ };
+ refresh.addEventListener('click',loadTickets);
+ loadTickets();
 })();
 
 </script>
