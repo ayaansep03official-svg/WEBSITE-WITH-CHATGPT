@@ -46,14 +46,31 @@ export async function onRequest({ request, env }) {
   const authenticated = await validSession(request, env.QUIZ_ADMIN_SECRET || "");
 
   if (request.method === "GET") {
-    if (!authenticated) return json({ error: "Admin login required." }, 401);
+    if (authenticated) {
+      try {
+        const rows = await env.QUIZ_DB.prepare(
+          "SELECT id, ticket_code, name, message, reply, replied_at, status, created_at FROM help_requests ORDER BY id DESC LIMIT 200"
+        ).all();
+        return json({ requests: rows.results || [] });
+      } catch {
+        return json({ error: "Unable to load help requests. Please check the support inbox migration." }, 503);
+      }
+    }
+    const ticket = (url.searchParams.get("ticket") || "").trim().toUpperCase();
+    const access = (url.searchParams.get("access") || "").trim().toLowerCase();
+    if (!/^[A-F0-9]{8}$/.test(ticket) || !/^[a-f0-9]{24}$/.test(access)) {
+      return json({ error: "Enter your Ticket ID and private Access Code." }, 400);
+    }
     try {
-      const rows = await env.QUIZ_DB.prepare(
-        "SELECT id, name, message, status, created_at FROM help_requests ORDER BY id DESC LIMIT 200"
-      ).all();
-      return json({ requests: rows.results || [] });
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(access));
+      const accessHash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+      const row = await env.QUIZ_DB.prepare(
+        "SELECT ticket_code, message, reply, replied_at, status, created_at FROM help_requests WHERE ticket_code = ? AND access_hash = ?"
+      ).bind(ticket, accessHash).first();
+      if (!row) return json({ error: "Ticket ID or Access Code is incorrect." }, 404);
+      return json({ ticket: row });
     } catch {
-      return json({ error: "Unable to load help requests. Please check the help_requests table setup." }, 503);
+      return json({ error: "Support inbox is temporarily unavailable. Please try again." }, 503);
     }
   }
 
@@ -73,10 +90,16 @@ export async function onRequest({ request, env }) {
     if (message.length > 2000) return json({ error: "Your message must be 2,000 characters or fewer." }, 413);
 
     try {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      const hex = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+      const ticketCode = hex.slice(0, 8).toUpperCase();
+      const accessCode = hex.slice(8, 32);
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(accessCode));
+      const accessHash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
       await env.QUIZ_DB.prepare(
-        "INSERT INTO help_requests (name, message) VALUES (?, ?)"
-      ).bind(name || null, message).run();
-      return json({ ok: true }, 201);
+        "INSERT INTO help_requests (ticket_code, access_hash, name, message) VALUES (?, ?, ?, ?)"
+      ).bind(ticketCode, accessHash, name || null, message).run();
+      return json({ ok: true, ticketCode, accessCode }, 201);
     } catch {
       return json({ error: "Your request could not be saved. Please try again later." }, 503);
     }
@@ -87,10 +110,19 @@ export async function onRequest({ request, env }) {
     let body;
     try { body = await request.json(); }
     catch { return json({ error: "Invalid request." }, 400); }
-    if (body.status !== "resolved" && body.status !== "open") return json({ error: "Invalid request status." }, 400);
     const id = Number(url.searchParams.get("id"));
     if (!Number.isInteger(id) || id < 1) return json({ error: "Invalid help request." }, 400);
     try {
+      if (typeof body.reply === "string") {
+        const reply = body.reply.trim();
+        if (reply.length < 1 || reply.length > 2000) return json({ error: "Reply must be between 1 and 2,000 characters." }, 400);
+        const result = await env.QUIZ_DB.prepare(
+          "UPDATE help_requests SET reply = ?, replied_at = CURRENT_TIMESTAMP WHERE id = ?"
+        ).bind(reply, id).run();
+        if (!result.meta?.changes) return json({ error: "Help request not found." }, 404);
+        return json({ ok: true });
+      }
+      if (body.status !== "resolved" && body.status !== "open") return json({ error: "Invalid request status." }, 400);
       const result = await env.QUIZ_DB.prepare("UPDATE help_requests SET status = ? WHERE id = ?").bind(body.status, id).run();
       if (!result.meta?.changes) return json({ error: "Help request not found." }, 404);
       return json({ ok: true });
