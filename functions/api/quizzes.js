@@ -1,0 +1,111 @@
+const COOKIE = "gx_quiz_session";
+const DAY_MIN = 1;
+const DAY_MAX = 365;
+
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      ...extraHeaders
+    }
+  });
+}
+
+function b64url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+}
+function fromB64url(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
+}
+async function hmac(secret, value) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
+}
+async function validSession(request, secret) {
+  if (!secret) return false;
+  const cookie = request.headers.get("Cookie") || "";
+  const match = cookie.split(";").map(v => v.trim()).find(v => v.startsWith(COOKIE + "="));
+  if (!match) return false;
+  const token = match.slice(COOKIE.length + 1).split(".");
+  if (token.length !== 2) return false;
+  try {
+    const payload = token[0];
+    const data = JSON.parse(new TextDecoder().decode(fromB64url(payload)));
+    if (!data.exp || data.exp < Date.now()) return false;
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    return await crypto.subtle.verify("HMAC", key, fromB64url(token[1]), new TextEncoder().encode(payload));
+  } catch { return false; }
+}
+function sameOrigin(request) {
+  const origin = request.headers.get("Origin");
+  if (!origin) return false;
+  try { return new URL(origin).host === new URL(request.url).host; }
+  catch { return false; }
+}
+function cookieHeader(value, maxAge) {
+  return COOKIE + "=" + value + "; Path=/api/quizzes; HttpOnly; Secure; SameSite=Strict; Max-Age=" + maxAge;
+}
+
+export async function onRequest({ request, env }) {
+  if (!env.QUIZ_DB) return json({ error: "Quiz database is not configured." }, 503);
+  const url = new URL(request.url);
+  const authenticated = await validSession(request, env.QUIZ_ADMIN_SECRET || "");
+  if (request.method === "GET") {
+    try {
+      const rows = await env.QUIZ_DB.prepare("SELECT day, title FROM quizzes ORDER BY day ASC").all();
+      return json({ quizzes: rows.results || [], authenticated });
+    } catch { return json({ error: "Unable to load quizzes. Check the D1 table setup." }, 503); }
+  }
+  if (!sameOrigin(request)) return json({ error: "Request origin not allowed." }, 403);
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
+
+    if (body?.action === "login") {
+      if (!env.QUIZ_ADMIN_PASSWORD || !env.QUIZ_ADMIN_SECRET) {
+        return json({ error: "Admin secrets are not configured in Cloudflare." }, 503);
+      }
+      const supplied = typeof body.password === "string" ? body.password : "";
+      const digest = async value => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+      const [a, b] = await Promise.all([digest(supplied), digest(env.QUIZ_ADMIN_PASSWORD)]);
+      let diff = 0; for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+      if (diff !== 0) return json({ error: "Incorrect admin password." }, 401);
+      const payload = b64url(new TextEncoder().encode(JSON.stringify({ exp: Date.now() + 8 * 60 * 60 * 1000 })));
+      const signature = b64url(await hmac(env.QUIZ_ADMIN_SECRET, payload));
+      return json({ ok: true }, 200, { "set-cookie": cookieHeader(payload + "." + signature, 8 * 60 * 60) });
+    }
+
+    if (body?.action === "logout") {
+      return json({ ok: true }, 200, { "set-cookie": cookieHeader("", 0) });
+    }
+    if (!authenticated) return json({ error: "Admin login required." }, 401);
+    if (body?.action !== "save") return json({ error: "Unknown action." }, 400);
+    const day = Number(body.day);
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    if (!Number.isInteger(day) || day < DAY_MIN || day > DAY_MAX) return json({ error: "Choose a day from 1 to 365." }, 400);
+    if (!title || title.length > 100) return json({ error: "Quiz title must be 1–100 characters." }, 400);
+    try {
+      await env.QUIZ_DB.prepare("INSERT INTO quizzes (day, title) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET title = excluded.title, updated_at = CURRENT_TIMESTAMP").bind(day, title).run();
+      return json({ ok: true, day, title });
+    } catch { return json({ error: "Could not save quiz. Check the D1 table setup." }, 503); }
+  }
+
+  if (request.method === "DELETE") {
+    if (!authenticated) return json({ error: "Admin login required." }, 401);
+    const day = Number(url.searchParams.get("day"));
+    if (!Number.isInteger(day) || day < DAY_MIN || day > DAY_MAX) return json({ error: "Invalid day." }, 400);
+    try {
+      await env.QUIZ_DB.prepare("DELETE FROM quizzes WHERE day = ?").bind(day).run();
+      return json({ ok: true });
+    } catch { return json({ error: "Could not delete quiz." }, 503); }
+  }
+  return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, POST, DELETE" } });
+}
