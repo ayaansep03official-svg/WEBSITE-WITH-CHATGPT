@@ -751,34 +751,40 @@
 @keyframes homeQuizFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}@keyframes homeQuizDrift{0%,100%{transform:translate3d(0,0,0) rotate(-5deg)}50%{transform:translate3d(9px,-16px,0) rotate(7deg)}}@keyframes homeQuizOrbit{to{transform:rotate(360deg)}}
 @media(max-width:600px){.home-quiz-hero{padding:35px 15px 30px;border-radius:22px}.home-quiz-brain{width:76px;height:76px;font-size:2.8rem}.home-quiz-hero h3{font-size:clamp(2rem,9vw,3rem)}.home-quiz-code{left:3%;top:12%;font-size:1.4rem}.home-quiz-braces{right:3%;top:15%;font-size:1.8rem}.home-quiz-python{right:5%;bottom:8%;font-size:.85rem}.home-quiz-stats{gap:8px}.home-quiz-stats article{padding:13px 5px}.home-quiz-stats strong{font-size:1.35rem}.home-quiz-stats small{font-size:.67rem}.home-quiz-library{padding:17px;border-radius:19px}.home-quiz-row{gap:10px;padding:12px}.home-quiz-day{padding:8px 7px;font-size:.7rem}.home-quiz-watch{font-size:.67rem}}
 @media(prefers-reduced-motion:reduce){.home-quiz-hero:before,.home-quiz-hero:after,.home-quiz-brain,.home-quiz-float{animation:none!important}}
-</style>
 
-/* Quiz Zone custom brain: final overrides keep the illustration correctly sized */
+/* Quiz Zone custom brain: inline SVG sizing and responsive layout */
 .home-quiz-hero .home-quiz-brain{
-  display:grid;place-items:center;
-  width:210px;height:180px;min-width:0;
-  margin:0 auto 10px;padding:0;
-  overflow:visible;border:0;border-radius:0;
-  background:transparent;box-shadow:none;
-  font-size:initial;
+  display:grid;
+  place-items:center;
+  width:min(260px,65vw);
+  height:auto;
+  aspect-ratio:520/440;
+  margin:0 auto 16px;
+  padding:0;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  animation:none;
 }
-.home-quiz-hero .home-quiz-brain img{
-  display:block;width:100%;height:100%;
-  max-width:100%;object-fit:contain;
-  filter:drop-shadow(0 0 14px rgba(166,107,255,.55)) drop-shadow(0 0 26px rgba(32,229,255,.25));
+.home-quiz-hero .home-quiz-brain svg{
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  filter:drop-shadow(0 0 15px rgba(166,107,255,.55));
   animation:homeQuizFloat 4s ease-in-out infinite;
 }
 @media(max-width:600px){
-  .home-quiz-hero .home-quiz-brain{width:158px;height:138px;margin-bottom:8px}
+  .home-quiz-hero .home-quiz-brain{width:min(210px,62vw)}
 }
 @media(prefers-reduced-motion:reduce){
-  .home-quiz-hero .home-quiz-brain img{animation:none}
+  .home-quiz-hero .home-quiz-brain svg{animation:none}
 }
 
-.home-quiz-hero .home-quiz-brain{display:grid;place-items:center;width:min(260px,65vw);height:auto;aspect-ratio:520/440;margin:0 auto 16px;padding:0;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none;animation:none}
-.home-quiz-hero .home-quiz-brain svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 15px rgba(166,107,255,.55));animation:homeQuizFloat 4s ease-in-out infinite}
-@media(max-width:600px){.home-quiz-hero .home-quiz-brain{width:min(210px,62vw)}}
-@media(prefers-reduced-motion:reduce){.home-quiz-hero .home-quiz-brain svg{animation:none}}
+</style>
+
 </style>
   <meta name="google-site-verification" content="zV1WijPO292V49ZOELojX_6oVyMWax5L0Q9oUkVjyQw">
  </head>
