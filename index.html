@@ -736,6 +736,21 @@
   .gz-arena .gz-modal + .ttt-modal, .gz-arena .ttt-modal + .gz-modal { margin-top: 0; }
   .gz-modal, .ttt-modal { scroll-margin-top: 150px; }
   @media (max-width: 720px) { .gz-arena { margin-top: 28px; } .gz-panel, .ttt-panel { scroll-margin-top: 130px; } }
+<style>
+.home-quiz-hero{position:relative;isolation:isolate;overflow:hidden;max-width:850px;margin:0 auto 22px;padding:48px 24px 40px;border:1px solid rgba(164,92,255,.28);border-radius:28px;text-align:center;background:radial-gradient(ellipse at 50% 10%,rgba(143,76,255,.24),transparent 48%),linear-gradient(135deg,rgba(119,65,210,.18),rgba(20,160,190,.1));box-shadow:0 22px 65px rgba(0,0,0,.16);backdrop-filter:blur(18px)}
+.home-quiz-hero:before,.home-quiz-hero:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(178,132,255,.2);border-radius:50%;animation:homeQuizOrbit 20s linear infinite}
+.home-quiz-hero:before{width:230px;height:230px;right:-65px;top:-115px}.home-quiz-hero:after{width:155px;height:155px;left:-70px;bottom:-90px;animation-direction:reverse}
+.home-quiz-hero-content{position:relative;z-index:2;max-width:680px;margin:auto}.home-quiz-brain{display:grid;place-items:center;width:88px;height:88px;margin:0 auto 17px;border-radius:27px;font-size:3.2rem;background:linear-gradient(145deg,rgba(178,117,255,.35),rgba(47,204,226,.18));border:1px solid rgba(210,180,255,.4);box-shadow:inset 0 2px 10px #fff3,0 16px 40px rgba(120,69,207,.28);animation:homeQuizFloat 3.8s ease-in-out infinite}
+.home-quiz-kicker{color:#bd8bff;font-size:.72rem;font-weight:900;letter-spacing:.2em}.home-quiz-hero h3{font-size:clamp(2.2rem,6vw,4rem);line-height:1.04;margin:17px 0 13px;letter-spacing:-.06em}.home-quiz-hero h3 span{background:linear-gradient(95deg,#c59aff,#8d75ff 48%,#43d8ed);-webkit-background-clip:text;background-clip:text;color:transparent}.home-quiz-hero p{max-width:570px;margin:0 auto;color:var(--muted);line-height:1.7}
+.home-quiz-float{position:absolute;z-index:1;pointer-events:none;color:#c9a5ff;font-weight:900;opacity:.28;text-shadow:0 0 24px #a45cff66;animation:homeQuizDrift 7s ease-in-out infinite}.home-quiz-code{left:8%;top:22%;font-size:2rem}.home-quiz-braces{right:9%;top:24%;font-size:2.5rem;animation-delay:-2s}.home-quiz-python{right:13%;bottom:14%;font-size:1.1rem;color:#55d8e9;animation-delay:-4s}
+.home-quiz-start{display:inline-flex;align-items:center;gap:17px;margin-top:24px;padding:14px 24px;border:1px solid rgba(255,255,255,.34);border-radius:999px;background:linear-gradient(105deg,#8747db,#5b6df6 55%,#12a9c4);color:#fff;text-decoration:none;font-size:.84rem;font-weight:950;letter-spacing:.12em;box-shadow:0 12px 32px rgba(112,71,217,.32);transition:transform .25s,box-shadow .25s}.home-quiz-start:hover{transform:translateY(-4px);box-shadow:0 18px 42px rgba(112,71,217,.45)}.home-quiz-start b{font-size:1.1rem}
+.home-quiz-tags{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:19px}.home-quiz-tags span{padding:8px 12px;border:1px solid rgba(164,92,255,.24);border-radius:999px;background:rgba(255,255,255,.055);font-size:.76rem;font-weight:750}
+.home-quiz-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;max-width:850px;margin:0 auto 20px}.home-quiz-stats article{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;border:1px solid rgba(164,92,255,.2);border-radius:17px;text-align:center}.home-quiz-stats article>span{font-size:1.2rem}.home-quiz-stats strong{font-size:1.65rem;line-height:1.2}.home-quiz-stats small{color:var(--muted);font-size:.76rem}
+.home-quiz-library{max-width:850px;margin:auto;padding:25px;border:1px solid rgba(164,92,255,.22);border-radius:23px}.home-quiz-list-heading{display:flex;align-items:center;gap:13px;margin-bottom:18px}.home-quiz-list-heading>span{font-size:2rem}.home-quiz-list-heading h3{margin:0 0 5px;font-size:1.2rem}.home-quiz-list-heading p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.5}.home-quiz-list{display:grid;gap:11px}.home-quiz-row{display:flex;align-items:center;gap:14px;padding:15px;border:1px solid rgba(164,92,255,.18);border-radius:15px;background:rgba(255,255,255,.045);color:inherit;text-decoration:none;transition:transform .2s,border-color .2s,background .2s}.home-quiz-row[href]:hover{transform:translateY(-3px);border-color:rgba(164,92,255,.65);background:rgba(164,92,255,.1)}.home-quiz-day{flex:0 0 auto;padding:9px 11px;border-radius:10px;background:rgba(164,92,255,.16);color:#c18bff;font-size:.78rem;font-weight:900}.home-quiz-info{min-width:0}.home-quiz-title{font-weight:800;overflow-wrap:anywhere}.home-quiz-sub{margin-top:4px;color:var(--muted);font-size:.82rem}.home-quiz-watch{margin-left:auto;white-space:nowrap;color:#43d8ed;font-size:.75rem;font-weight:850}.home-quiz-state{margin:0;padding:20px 10px;text-align:center;color:var(--muted)}
+@keyframes homeQuizFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}@keyframes homeQuizDrift{0%,100%{transform:translate3d(0,0,0) rotate(-5deg)}50%{transform:translate3d(9px,-16px,0) rotate(7deg)}}@keyframes homeQuizOrbit{to{transform:rotate(360deg)}}
+@media(max-width:600px){.home-quiz-hero{padding:35px 15px 30px;border-radius:22px}.home-quiz-brain{width:76px;height:76px;font-size:2.8rem}.home-quiz-hero h3{font-size:clamp(2rem,9vw,3rem)}.home-quiz-code{left:3%;top:12%;font-size:1.4rem}.home-quiz-braces{right:3%;top:15%;font-size:1.8rem}.home-quiz-python{right:5%;bottom:8%;font-size:.85rem}.home-quiz-stats{gap:8px}.home-quiz-stats article{padding:13px 5px}.home-quiz-stats strong{font-size:1.35rem}.home-quiz-stats small{font-size:.67rem}.home-quiz-library{padding:17px;border-radius:19px}.home-quiz-row{gap:10px;padding:12px}.home-quiz-day{padding:8px 7px;font-size:.7rem}.home-quiz-watch{font-size:.67rem}}
+@media(prefers-reduced-motion:reduce){.home-quiz-hero:before,.home-quiz-hero:after,.home-quiz-brain,.home-quiz-float{animation:none!important}}
+</style>
 </style>
   <meta name="google-site-verification" content="zV1WijPO292V49ZOELojX_6oVyMWax5L0Q9oUkVjyQw">
  </head>
@@ -1063,18 +1078,34 @@
     </div>
    </section>
       <!-- 6. QUIZ ZONE -->
-    <section id="quiz">
+    <section id="quiz" class="home-quiz-section">
      <div class="container">
       <div class="skills-head reveal">
-       <span class="eyebrow">// 06 · test your knowledge</span>
+       <span class="eyebrow">// 06 · think · code · conquer</span>
        <h2 class="section-title">Quiz Zone</h2>
-       <p>Test your coding knowledge with quick interactive quizzes.</p>
+       <p>Sharpen your Python skills with bite-sized video lessons and daily challenges.</p>
       </div>
-      <div class="glass reveal" style="max-width:650px;margin:0 auto;padding:38px 30px;border-radius:24px;text-align:center">
-       <div aria-hidden="true" style="font-size:3rem;line-height:1;margin-bottom:18px">🧠</div>
-       <h3 style="font-size:1.55rem;margin:0 0 10px">Video Learning Quizzes</h3>
-       <p style="color:var(--muted);max-width:430px;margin:0 auto 24px">Ready to test what you have learned? Explore the daily coding quiz topics and get started.</p>
-       <a class="btn btn-primary" href="/quizzes.html" style="display:inline-flex;justify-content:center;min-width:170px">START QUIZ</a>
+      <div class="home-quiz-hero glass reveal">
+       <span class="home-quiz-float home-quiz-code" aria-hidden="true">&lt;/&gt;</span>
+       <span class="home-quiz-float home-quiz-braces" aria-hidden="true">{ }</span>
+       <span class="home-quiz-float home-quiz-python" aria-hidden="true">Python</span>
+       <div class="home-quiz-hero-content">
+        <div class="home-quiz-brain" aria-hidden="true">🧠</div>
+        <div class="home-quiz-kicker">// LEVEL UP YOUR KNOWLEDGE</div>
+        <h3><span>LEVEL UP YOUR</span><br><span>CODING SKILLS</span></h3>
+        <p>Watch a lesson, explore the topic, and challenge what you know. Start your Python learning journey one day at a time.</p>
+        <a class="home-quiz-start" href="#home-quiz-library"><span>EXPLORE QUIZZES</span><b aria-hidden="true">↓</b></a>
+        <div class="home-quiz-tags"><span>🐍 Python Learning</span><span>🧠 Daily Challenges</span><span>🚀 Beginner Friendly</span></div>
+       </div>
+      </div>
+      <div class="home-quiz-stats reveal" aria-label="Quiz statistics">
+       <article class="glass"><span>📚</span><strong id="homeQuizTotal">—</strong><small>Published quizzes</small></article>
+       <article class="glass"><span>▶️</span><strong id="homeQuizVideos">—</strong><small>Video lessons</small></article>
+       <article class="glass"><span>🗓️</span><strong id="homeQuizLatest">—</strong><small>Latest day added</small></article>
+      </div>
+      <div class="home-quiz-library glass reveal" id="home-quiz-library">
+       <div class="home-quiz-list-heading"><span aria-hidden="true">🧠</span><div><h3>Daily Video Quizzes</h3><p>Choose a day, watch the lesson, and answer in the YouTube comments.</p></div></div>
+       <div class="home-quiz-list" id="homeQuizList" aria-live="polite"><p class="home-quiz-state">Loading Python quiz topics…</p></div>
       </div>
      </div>
     </section>
@@ -2006,21 +2037,34 @@
   })();
 </script>
  <script>
-  // Public quiz list: day and title only. No scores or answer tracking.
-  (async function loadPublicQuizzes(){
-    const box=document.getElementById('publicQuizList');
-    if(!box)return;
+  // Load public Python quiz topics directly inside the homepage Quiz Zone.
+  (async function loadHomeQuizTopics(){
+    const list=document.getElementById('homeQuizList');
+    if(!list)return;
+    const total=document.getElementById('homeQuizTotal');
+    const videos=document.getElementById('homeQuizVideos');
+    const latest=document.getElementById('homeQuizLatest');
+    const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     try{
-      const res=await fetch('/api/quizzes',{headers:{'Accept':'application/json'}});
-      const data=await res.json();
-      if(!res.ok) throw new Error(data.error||'Could not load quizzes');
-      if(!Array.isArray(data.quizzes)||!data.quizzes.length){
-        box.innerHTML='<p style="color:var(--muted)">No quizzes published yet. New video quizzes will appear here.</p>';
-        return;
-      }
-      box.innerHTML=data.quizzes.map(q=>'<article class="glass" style="padding:16px 18px;border-radius:16px;display:flex;align-items:center;gap:14px"><span style="flex:0 0 auto;border-radius:12px;padding:9px 12px;background:rgba(168,85,247,.16);color:var(--purple-soft);font-weight:800">DAY '+Number(q.day)+'</span><div style="min-width:0"><strong style="display:block;overflow-wrap:anywhere">'+escapeQuizText(q.title)+'</strong><span style="color:var(--muted);font-size:.85rem">Video quiz topic</span></div></article>').join('');
-    }catch(e){box.innerHTML='<p style="color:var(--muted)">Quiz list is temporarily unavailable.</p>';}
-    function escapeQuizText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+      const response=await fetch('/api/quizzes',{headers:{'Accept':'application/json'}});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||'Could not load quizzes');
+      const quizzes=Array.isArray(data.quizzes)?data.quizzes:[];
+      quizzes.sort((a,b)=>Number(a.day)-Number(b.day));
+      total.textContent=quizzes.length;
+      videos.textContent=quizzes.filter(q=>typeof q.video_url==='string'&&q.video_url.trim()).length;
+      latest.textContent=quizzes.length?'Day '+Math.max(...quizzes.map(q=>Number(q.day)||0)):'—';
+      if(!quizzes.length){list.innerHTML='<p class="home-quiz-state">No Python quizzes have been published yet. Check back soon!</p>';return;}
+      list.innerHTML=quizzes.map(q=>{
+        const hasVideo=typeof q.video_url==='string'&&q.video_url.trim();
+        const rowStart=hasVideo?'<a class="home-quiz-row" href="'+escapeText(q.video_url)+'" target="_blank" rel="noopener noreferrer" aria-label="Watch Day '+Number(q.day)+' video">':'<div class="home-quiz-row">';
+        const rowEnd=hasVideo?'</a>':'</div>';
+        return rowStart+'<span class="home-quiz-day">DAY '+Number(q.day)+'</span><span class="home-quiz-info"><span class="home-quiz-title">'+escapeText(q.title)+'</span><span class="home-quiz-sub">'+(hasVideo?'Watch lesson · Answer in comments':'Video link coming soon')+'</span></span>'+(hasVideo?'<span class="home-quiz-watch">WATCH ↗</span>':'')+rowEnd;
+      }).join('');
+    }catch(error){
+      total.textContent='—';videos.textContent='—';latest.textContent='—';
+      list.innerHTML='<p class="home-quiz-state">Quiz topics are temporarily unavailable. Please try again later.</p>';
+    }
   })();
   </script>
 </body>
