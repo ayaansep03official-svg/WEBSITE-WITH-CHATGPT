@@ -55,7 +55,7 @@ function render(){const box=$('quizList');box.replaceChildren();if(!quizzes.leng
 async function loadHelpRequests(){
  const box=$('helpRequests');box.replaceChildren();$('helpAdminStatus').textContent='Loading help requests…';
  try{
-  const data=await api('/api/help');
+  const data=await api('/api/quizzes/help');
   const requests=data.requests||[];
   $('helpAdminStatus').textContent=requests.length+' help request(s)';
   if(!requests.length){const p=document.createElement('p');p.textContent='No help requests yet.';box.append(p);return;}
@@ -70,11 +70,11 @@ async function loadHelpRequests(){
    const actions=document.createElement('div');actions.className='help-ticket-actions';
    if(item.status!=='resolved'){
     const resolve=document.createElement('button');resolve.className='secondary';resolve.textContent='✓ Mark resolved';
-    resolve.addEventListener('click',async()=>{resolve.disabled=true;try{await api('/api/help?id='+item.id,{method:'PATCH',body:JSON.stringify({status:'resolved'})});await loadHelpRequests();}catch(e){$('helpAdminStatus').textContent=e.message;resolve.disabled=false;}});
+    resolve.addEventListener('click',async()=>{resolve.disabled=true;try{await api('/api/quizzes/help?id='+item.id,{method:'PATCH',body:JSON.stringify({status:'resolved'})});await loadHelpRequests();}catch(e){$('helpAdminStatus').textContent=e.message;resolve.disabled=false;}});
     actions.append(resolve);
    }
    const del=document.createElement('button');del.className='danger';del.textContent='Delete';
-   del.addEventListener('click',async()=>{if(!confirm('Delete this help request?'))return;del.disabled=true;try{await api('/api/help?id='+item.id,{method:'DELETE'});await loadHelpRequests();}catch(e){$('helpAdminStatus').textContent=e.message;del.disabled=false;}});
+   del.addEventListener('click',async()=>{if(!confirm('Delete this help request?'))return;del.disabled=true;try{await api('/api/quizzes/help?id='+item.id,{method:'DELETE'});await loadHelpRequests();}catch(e){$('helpAdminStatus').textContent=e.message;del.disabled=false;}});
    actions.append(del);card.append(top,message,actions);box.append(card);
   }
  }catch(error){$('helpAdminStatus').textContent=error.message||'Could not load help requests.';}
