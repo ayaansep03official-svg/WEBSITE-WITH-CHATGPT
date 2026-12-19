@@ -36,12 +36,12 @@ header{text-align:center;margin-bottom:34px}.eyebrow{color:#c28cff;font-size:.78
   if(!quizzes.length){list.innerHTML='<div class="state">No quiz topics have been added yet. Please check back soon.</div>';return;}
   list.innerHTML='';
   for(const quiz of quizzes){
-   const row=document.createElement('div');row.className='day';
+   const row=document.createElement(quiz.video_url?'a':'div');row.className='day';if(quiz.video_url){row.href=quiz.video_url;row.target='_blank';row.rel='noopener noreferrer';ariaLabel='Open Day '+quiz.day+' YouTube video';row.setAttribute('aria-label',ariaLabel);}
    const badge=document.createElement('span');badge.className='badge';badge.textContent='DAY '+quiz.day;
    const info=document.createElement('div');
    const title=document.createElement('div');title.className='day-title';title.textContent=quiz.title;
-   const sub=document.createElement('div');sub.className='sub';sub.textContent='Video quiz topic';
-   info.append(title,sub);row.append(badge,info);list.append(row);
+   const sub=document.createElement('div');sub.className='sub';sub.textContent=quiz.video_url?'Open YouTube video · Answer in the comments':'Video link not added yet';
+   info.append(title,sub);row.append(badge,info);if(!quiz.video_url){row.style.opacity='.65';row.style.cursor='default';}list.append(row);
   }
  }catch(error){list.innerHTML='<div class="state">Quiz topics are temporarily unavailable. Please try again later.</div>';}
 })();
