@@ -7,24 +7,43 @@
 <meta name="description" content="Explore daily coding quiz topics from GenXultra Coding Zone.">
 <title>Quiz Library | GenXultra Coding Zone</title>
 <style>
-:root{color-scheme:dark;--bg:#080b1c;--panel:rgba(25,29,58,.78);--line:rgba(155,128,255,.24);--text:#f4f3ff;--muted:#a6a9c4;--purple:#a45cff;--cyan:#38d9ed}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 10%,rgba(112,51,180,.2),transparent 38%),radial-gradient(ellipse at 5% 45%,rgba(28,101,180,.15),transparent 35%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{width:min(900px,calc(100% - 36px));margin:auto;padding:34px 0 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:70px}.brand{display:flex;align-items:center;gap:11px;font-weight:800}.mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#9b5cff,#398bff);box-shadow:0 5px 22px #774cff55}.back{color:#d9d7f7;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:#ffffff08}.back:hover{border-color:var(--purple);background:#a45cff18}
-header{text-align:center;margin-bottom:34px}.eyebrow{color:#c28cff;font-size:.78rem;letter-spacing:.18em;font-weight:800;text-transform:uppercase}h1{font-size:clamp(2.3rem,6vw,3.6rem);margin:12px 0 10px;letter-spacing:-.04em}header p{color:var(--muted);margin:0}.panel{max-width:760px;margin:auto;padding:28px;border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:0 22px 70px #0005;backdrop-filter:blur(18px)}.panel-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}.brain{font-size:2.2rem}.panel-head h2{font-size:1.25rem;margin:0 0 5px}.panel-head p{color:var(--muted);margin:0;font-size:.94rem}.list{display:grid;gap:12px}.day{display:flex;align-items:center;gap:15px;padding:17px;border:1px solid #ffffff13;border-radius:16px;background:rgba(255,255,255,.07);color:inherit;text-decoration:none;transition:transform .2s,border-color .2s,background .2s}.day:hover{transform:translateY(-2px);border-color:#a45cff88;background:rgba(164,92,255,.12)}.badge{flex:0 0 auto;min-width:64px;text-align:center;padding:10px 9px;border-radius:11px;background:rgba(164,92,255,.18);color:#d4a9ff;font-weight:850;font-size:.82rem}.day-title{font-weight:750}.sub{color:var(--muted);font-size:.86rem;margin-top:4px}.state{text-align:center;color:var(--muted);padding:22px 12px}.foot{text-align:center;color:#777d9d;font-size:.82rem;margin-top:30px}
-@media(max-width:560px){.top{margin-bottom:48px}.panel{padding:20px}.day{padding:13px}.badge{min-width:58px}}
+:root{color-scheme:dark;--bg:#080b1c;--panel:rgba(25,29,58,.78);--line:rgba(155,128,255,.24);--text:#f4f3ff;--muted:#a6a9c4;--purple:#a45cff;--cyan:#38d9ed;--tile:rgba(255,255,255,.065);--shadow:0 22px 70px #0005}
+:root[data-theme="light"]{color-scheme:light;--bg:#f3f5ff;--panel:rgba(255,255,255,.82);--line:rgba(108,76,190,.2);--text:#17152b;--muted:#62647e;--tile:rgba(105,86,180,.07);--shadow:0 20px 60px rgba(50,45,100,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .3s,color .3s;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;width:390px;height:390px;border-radius:50%;filter:blur(95px);opacity:.22;pointer-events:none;z-index:-1;animation:floatGlow 13s ease-in-out infinite alternate}
+body:before{background:#7133c7;top:-150px;right:-110px}body:after{background:#087ea4;bottom:-180px;left:-130px;animation-delay:-6s}
+@keyframes floatGlow{from{transform:translate3d(0,0,0) scale(.9)}to{transform:translate3d(35px,45px,0) scale(1.18)}}
+.wrap{width:min(960px,calc(100% - 36px));margin:auto;padding:30px 0 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:58px}.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.01em}.mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#9b5cff,#398bff);box-shadow:0 5px 22px #774cff55;color:white}.top-actions{display:flex;align-items:center;gap:9px}.back,.theme-toggle{color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:10px 15px;background:var(--tile);font:inherit;font-size:.88rem;cursor:pointer;backdrop-filter:blur(12px);transition:.2s}.back:hover,.theme-toggle:hover{border-color:var(--purple);transform:translateY(-2px)}
+header{text-align:center;margin-bottom:30px}.eyebrow{color:#b77aff;font-size:.76rem;letter-spacing:.2em;font-weight:850;text-transform:uppercase}h1{font-size:clamp(2.4rem,7vw,4rem);margin:12px 0 10px;letter-spacing:-.055em;line-height:1.05}header p{color:var(--muted);margin:0;font-size:1rem}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;max-width:760px;margin:0 auto 22px}.stat{padding:17px 14px;border:1px solid var(--line);border-radius:18px;background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);text-align:center}.stat-icon{font-size:1.2rem}.stat-value{font-size:1.7rem;font-weight:900;letter-spacing:-.04em;margin:5px 0 1px}.stat-label{font-size:.78rem;color:var(--muted)}
+.panel{max-width:760px;margin:auto;padding:26px;border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:var(--shadow);backdrop-filter:blur(18px)}.panel-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}.brain{font-size:2.2rem}.panel-head h2{font-size:1.22rem;margin:0 0 5px}.panel-head p{color:var(--muted);margin:0;font-size:.92rem}.list{display:grid;gap:12px}.day{display:flex;align-items:center;gap:15px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--tile);color:inherit;text-decoration:none;transition:transform .22s,border-color .22s,background .22s,box-shadow .22s}.day[href]:hover{transform:translateY(-3px);border-color:#a45cff99;background:rgba(164,92,255,.12);box-shadow:0 12px 28px #774cff20}.badge{flex:0 0 auto;min-width:64px;text-align:center;padding:10px 9px;border-radius:11px;background:rgba(164,92,255,.18);color:#c18bff;font-weight:900;font-size:.8rem}.day-title{font-weight:780;overflow-wrap:anywhere}.sub{color:var(--muted);font-size:.84rem;margin-top:4px}.open-tag{margin-left:auto;white-space:nowrap;color:var(--cyan);font-size:.76rem;font-weight:800}.day:not([href]){opacity:.68}.state{text-align:center;color:var(--muted);padding:24px 12px}.foot{text-align:center;color:var(--muted);font-size:.82rem;margin-top:28px;opacity:.8}
+@media(max-width:600px){.wrap{width:min(100% - 26px,960px);padding-top:20px}.top{margin-bottom:42px}.brand{font-size:.9rem}.back,.theme-toggle{padding:9px 11px;font-size:.8rem}.stats{gap:8px}.stat{padding:14px 7px;border-radius:15px}.stat-value{font-size:1.45rem}.stat-label{font-size:.7rem}.panel{padding:19px;border-radius:20px}.day{padding:13px;gap:11px}.badge{min-width:56px;padding:9px 6px}.open-tag{font-size:.68rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
- <nav class="top"><div class="brand"><span class="mark">GX</span><span>GenXultra</span></div><a class="back" href="/">← Back to Home</a></nav>
- <header><div class="eyebrow">// choose your challenge</div><h1>Quiz Library</h1><p>Pick a day and explore its coding topic.</p></header>
+ <nav class="top"><div class="brand"><span class="mark">GX</span><span>GenXultra</span></div><div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch colour theme">☀️ Light</button><a class="back" href="/">← Home</a></div></nav>
+ <header><div class="eyebrow">// learn · practice · level up</div><h1>Quiz Library</h1><p>Your next coding challenge starts here.</p></header>
+ <section class="stats" aria-label="Quiz statistics">
+  <article class="stat"><div class="stat-icon">📚</div><div class="stat-value" id="totalQuizzes">—</div><div class="stat-label">Published quizzes</div></article>
+  <article class="stat"><div class="stat-icon">▶️</div><div class="stat-value" id="videoLessons">—</div><div class="stat-label">Video lessons</div></article>
+  <article class="stat"><div class="stat-icon">🗓️</div><div class="stat-value" id="nextDay">—</div><div class="stat-label">Latest day added</div></article>
+ </section>
  <main class="panel">
-  <div class="panel-head"><span class="brain" aria-hidden="true">🧠</span><div><h2>Daily Video Quizzes</h2><p>Choose a topic from the list below.</p></div></div>
+  <div class="panel-head"><span class="brain" aria-hidden="true">🧠</span><div><h2>Daily Video Quizzes</h2><p>Watch the lesson, then answer in the YouTube comments.</p></div></div>
   <div class="list" id="quizList" aria-live="polite"><div class="state">Loading quiz topics…</div></div>
  </main>
- <div class="foot">© GenXultra Coding Zone</div>
+ <div class="foot">© GenXultra Coding Zone · Keep learning, one day at a time.</div>
 </div>
 <script>
+(function(){
+ const root=document.documentElement,button=document.getElementById('themeToggle');
+ let saved='dark';try{saved=localStorage.getItem('gx-quiz-theme')||'dark';}catch{}
+ function setTheme(theme){root.dataset.theme=theme;button.textContent=theme==='dark'?'☀️ Light':'🌙 Dark';button.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');try{localStorage.setItem('gx-quiz-theme',theme);}catch{}}
+ setTheme(saved==='light'?'light':'dark');
+ button.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));
+})();
 (async function(){
  const list=document.getElementById('quizList');
  try{
@@ -33,17 +52,29 @@ header{text-align:center;margin-bottom:34px}.eyebrow{color:#c28cff;font-size:.78
   const data=await response.json();
   const quizzes=Array.isArray(data.quizzes)?data.quizzes:[];
   quizzes.sort((a,b)=>Number(a.day)-Number(b.day));
+  document.getElementById('totalQuizzes').textContent=quizzes.length;
+  document.getElementById('videoLessons').textContent=quizzes.filter(q=>typeof q.video_url==='string'&&q.video_url.trim()).length;
+  document.getElementById('nextDay').textContent=quizzes.length?'Day '+Math.max(...quizzes.map(q=>Number(q.day)||0)):'—';
   if(!quizzes.length){list.innerHTML='<div class="state">No quiz topics have been added yet. Please check back soon.</div>';return;}
   list.innerHTML='';
   for(const quiz of quizzes){
-   const row=document.createElement(quiz.video_url?'a':'div');row.className='day';if(quiz.video_url){row.href=quiz.video_url;row.target='_blank';row.rel='noopener noreferrer';ariaLabel='Open Day '+quiz.day+' YouTube video';row.setAttribute('aria-label',ariaLabel);}
+   const hasVideo=typeof quiz.video_url==='string'&&quiz.video_url.trim();
+   const row=document.createElement(hasVideo?'a':'div');row.className='day';
+   if(hasVideo){row.href=quiz.video_url;row.target='_blank';row.rel='noopener noreferrer';row.setAttribute('aria-label','Open Day '+quiz.day+' YouTube video');}
    const badge=document.createElement('span');badge.className='badge';badge.textContent='DAY '+quiz.day;
-   const info=document.createElement('div');
+   const info=document.createElement('div');info.style.minWidth='0';
    const title=document.createElement('div');title.className='day-title';title.textContent=quiz.title;
-   const sub=document.createElement('div');sub.className='sub';sub.textContent=quiz.video_url?'Open YouTube video · Answer in the comments':'Video link not added yet';
-   info.append(title,sub);row.append(badge,info);if(!quiz.video_url){row.style.opacity='.65';row.style.cursor='default';}list.append(row);
+   const sub=document.createElement('div');sub.className='sub';sub.textContent=hasVideo?'Watch video · Answer in comments':'Video link not added yet';
+   info.append(title,sub);row.append(badge,info);
+   if(hasVideo){const tag=document.createElement('span');tag.className='open-tag';tag.textContent='WATCH ↗';row.append(tag);}
+   list.append(row);
   }
- }catch(error){list.innerHTML='<div class="state">Quiz topics are temporarily unavailable. Please try again later.</div>';}
+ }catch(error){
+  document.getElementById('totalQuizzes').textContent='—';
+  document.getElementById('videoLessons').textContent='—';
+  document.getElementById('nextDay').textContent='—';
+  list.innerHTML='<div class="state">Quiz topics are temporarily unavailable. Please try again later.</div>';
+ }
 })();
 </script>
 </body>
