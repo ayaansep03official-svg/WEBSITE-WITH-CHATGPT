@@ -27,6 +27,14 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
 .panel{max-width:760px;margin:auto;padding:26px;border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:var(--shadow);backdrop-filter:blur(18px)}.panel-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}.brain{font-size:2.2rem}.panel-head h2{font-size:1.22rem;margin:0 0 5px}.panel-head p{color:var(--muted);margin:0;font-size:.92rem}.list{display:grid;gap:12px}.day{display:flex;align-items:center;gap:15px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--tile);color:inherit;text-decoration:none;transition:transform .22s,border-color .22s,background .22s,box-shadow .22s}.day[href]:hover{transform:translateY(-3px);border-color:#a45cff99;background:rgba(164,92,255,.12);box-shadow:0 12px 28px #774cff20}.badge{flex:0 0 auto;min-width:64px;text-align:center;padding:10px 9px;border-radius:11px;background:rgba(164,92,255,.18);color:#c18bff;font-weight:900;font-size:.8rem}.day-title{font-weight:780;overflow-wrap:anywhere}.sub{color:var(--muted);font-size:.84rem;margin-top:4px}.open-tag{margin-left:auto;white-space:nowrap;color:var(--cyan);font-size:.76rem;font-weight:800}.day:not([href]){opacity:.68}.state{text-align:center;color:var(--muted);padding:24px 12px}.foot{text-align:center;color:var(--muted);font-size:.82rem;margin-top:28px;opacity:.8}
 @media(max-width:600px){.hero-premium{min-height:390px;padding:36px 16px}.symbol-code{left:3%;top:12%;font-size:1.5rem}.symbol-braces{right:3%;top:15%;font-size:1.8rem}.symbol-python{right:5%;bottom:8%;font-size:.9rem}.brain-3d{width:84px;height:84px;font-size:3rem;border-radius:25px}.hero-premium h1{font-size:clamp(2.15rem,10vw,3.3rem)}.hero{padding:30px 17px;border-radius:23px}.hero-icon{width:70px;height:70px;font-size:2.6rem;border-radius:21px}.wrap{width:min(100% - 26px,960px);padding-top:20px}.top{margin-bottom:42px}.brand{font-size:.9rem}.back,.theme-toggle{padding:9px 11px;font-size:.8rem}.stats{gap:8px}.stat{padding:14px 7px;border-radius:15px}.stat-value{font-size:1.45rem}.stat-label{font-size:.7rem}.panel{padding:19px;border-radius:20px}.day{padding:13px;gap:11px}.badge{min-width:56px;padding:9px 6px}.open-tag{font-size:.68rem}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.ai-assistant-area{display:flex;justify-content:flex-end;margin:18px 0 0}
+.ai-assistant-btn{display:inline-flex;align-items:center;gap:9px;padding:11px 17px;border:1px solid rgba(164,92,255,.42);border-radius:999px;background:linear-gradient(110deg,rgba(132,75,220,.22),rgba(30,181,204,.14)),var(--panel);color:var(--text);font:inherit;font-size:.86rem;font-weight:800;cursor:pointer;box-shadow:0 8px 26px rgba(104,65,190,.16);backdrop-filter:blur(14px);transition:transform .22s,border-color .22s,box-shadow .22s}
+.ai-assistant-btn:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 12px 30px rgba(104,65,190,.25)}
+.ai-assistant-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:4px}
+.ai-coming-soon{position:fixed;right:22px;bottom:22px;z-index:20;padding:13px 18px;border:1px solid rgba(164,92,255,.45);border-radius:14px;background:var(--panel);color:var(--text);box-shadow:var(--shadow);backdrop-filter:blur(18px);font-size:.9rem;font-weight:800;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s}
+.ai-coming-soon.show{opacity:1;transform:translateY(0)}
+@media(max-width:600px){.ai-coming-soon{left:14px;right:14px;bottom:14px;text-align:center}}
 </style>
 </head>
 <body>
@@ -49,14 +57,14 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
   <div class="panel-head"><span class="brain" aria-hidden="true">🧠</span><div><h2>Daily Video Quizzes</h2><p>Watch the lesson, then answer in the YouTube comments.</p></div></div>
   <div class="list" id="quizList" aria-live="polite"><div class="state">Loading quiz topics…</div></div>
  </main>
- <div class="foot">© GenXultra Coding Zone · Keep learning, one day at a time.</div>
+ <div class="foot">© GenXultra Coding Zone · Keep learning, one day at a time.</div>\n <div class="ai-assistant-area"><button class="ai-assistant-btn" id="aiAssistantBtn" type="button"><span aria-hidden="true">✦</span> AI Assistant <span aria-hidden="true">↗</span></button></div>\n <div class="ai-coming-soon" id="aiComingSoon" role="status" aria-live="polite">🤖 AI Assistant — Coming Soon!</div>
 </div>
 <script>
 (function(){
  const root=document.documentElement,button=document.getElementById('themeToggle');
  let saved='dark';try{saved=localStorage.getItem('gx-quiz-theme')||'dark';}catch{}
  function setTheme(theme){root.dataset.theme=theme;button.textContent=theme==='dark'?'☀️ Light':'🌙 Dark';button.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');try{localStorage.setItem('gx-quiz-theme',theme);}catch{}}
- setTheme(saved==='light'?'light':'dark');
+ setTheme(saved==='light'?'light':'dark');\n const aiButton=document.getElementById('aiAssistantBtn');\n const comingSoon=document.getElementById('aiComingSoon');\n let noticeTimer;\n aiButton.addEventListener('click',()=>{comingSoon.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>comingSoon.classList.remove('show'),2600);});
  button.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));
 })();
 (async function(){
