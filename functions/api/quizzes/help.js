@@ -46,7 +46,8 @@ export async function onRequest({ request, env }) {
   const authenticated = await validSession(request, env.QUIZ_ADMIN_SECRET || "");
 
   if (request.method === "GET") {
-    if (authenticated) {
+    // A ticket lookup must return the public ticket response even if the visitor is also logged in as admin.
+    if (authenticated && !url.searchParams.has("ticket")) {
       try {
         const rows = await env.QUIZ_DB.prepare(
           "SELECT id, ticket_code, name, message, reply, replied_at, status, created_at FROM help_requests ORDER BY id DESC LIMIT 200"
