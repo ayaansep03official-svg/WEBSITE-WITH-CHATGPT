@@ -50,7 +50,7 @@ function sameOrigin(request) {
   catch { return false; }
 }
 function cookieHeader(value, maxAge) {
-  return COOKIE + "=" + value + "; Path=/api/quizzes; HttpOnly; Secure; SameSite=Strict; Max-Age=" + maxAge;
+  return COOKIE + "=" + value + "; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=" + maxAge;
 }
 
 export async function onRequest({ request, env }) {
