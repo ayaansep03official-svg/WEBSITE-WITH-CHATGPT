@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b1c">
+<meta name="description" content="Explore daily coding quiz topics from GenXultra Coding Zone.">
+<title>Quiz Library | GenXultra Coding Zone</title>
+<style>
+:root{color-scheme:dark;--bg:#080b1c;--panel:rgba(25,29,58,.78);--line:rgba(155,128,255,.24);--text:#f4f3ff;--muted:#a6a9c4;--purple:#a45cff;--cyan:#38d9ed}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 10%,rgba(112,51,180,.2),transparent 38%),radial-gradient(ellipse at 5% 45%,rgba(28,101,180,.15),transparent 35%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(900px,calc(100% - 36px));margin:auto;padding:34px 0 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:70px}.brand{display:flex;align-items:center;gap:11px;font-weight:800}.mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#9b5cff,#398bff);box-shadow:0 5px 22px #774cff55}.back{color:#d9d7f7;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:#ffffff08}.back:hover{border-color:var(--purple);background:#a45cff18}
+header{text-align:center;margin-bottom:34px}.eyebrow{color:#c28cff;font-size:.78rem;letter-spacing:.18em;font-weight:800;text-transform:uppercase}h1{font-size:clamp(2.3rem,6vw,3.6rem);margin:12px 0 10px;letter-spacing:-.04em}header p{color:var(--muted);margin:0}.panel{max-width:760px;margin:auto;padding:28px;border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:0 22px 70px #0005;backdrop-filter:blur(18px)}.panel-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}.brain{font-size:2.2rem}.panel-head h2{font-size:1.25rem;margin:0 0 5px}.panel-head p{color:var(--muted);margin:0;font-size:.94rem}.list{display:grid;gap:12px}.day{display:flex;align-items:center;gap:15px;padding:17px;border:1px solid #ffffff13;border-radius:16px;background:rgba(255,255,255,.07);color:inherit;text-decoration:none;transition:transform .2s,border-color .2s,background .2s}.day:hover{transform:translateY(-2px);border-color:#a45cff88;background:rgba(164,92,255,.12)}.badge{flex:0 0 auto;min-width:64px;text-align:center;padding:10px 9px;border-radius:11px;background:rgba(164,92,255,.18);color:#d4a9ff;font-weight:850;font-size:.82rem}.day-title{font-weight:750}.sub{color:var(--muted);font-size:.86rem;margin-top:4px}.state{text-align:center;color:var(--muted);padding:22px 12px}.foot{text-align:center;color:#777d9d;font-size:.82rem;margin-top:30px}
+@media(max-width:560px){.top{margin-bottom:48px}.panel{padding:20px}.day{padding:13px}.badge{min-width:58px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <nav class="top"><div class="brand"><span class="mark">GX</span><span>GenXultra</span></div><a class="back" href="/">← Back to Home</a></nav>
+ <header><div class="eyebrow">// choose your challenge</div><h1>Quiz Library</h1><p>Pick a day and explore its coding topic.</p></header>
+ <main class="panel">
+  <div class="panel-head"><span class="brain" aria-hidden="true">🧠</span><div><h2>Daily Video Quizzes</h2><p>Choose a topic from the list below.</p></div></div>
+  <div class="list" id="quizList" aria-live="polite"><div class="state">Loading quiz topics…</div></div>
+ </main>
+ <div class="foot">© GenXultra Coding Zone</div>
+</div>
+<script>
+(async function(){
+ const list=document.getElementById('quizList');
+ try{
+  const response=await fetch('/api/quizzes',{headers:{'Accept':'application/json'}});
+  if(!response.ok) throw new Error('Could not load quiz topics.');
+  const data=await response.json();
+  const quizzes=Array.isArray(data.quizzes)?data.quizzes:[];
+  quizzes.sort((a,b)=>Number(a.day)-Number(b.day));
+  if(!quizzes.length){list.innerHTML='<div class="state">No quiz topics have been added yet. Please check back soon.</div>';return;}
+  list.innerHTML='';
+  for(const quiz of quizzes){
+   const row=document.createElement('div');row.className='day';
+   const badge=document.createElement('span');badge.className='badge';badge.textContent='DAY '+quiz.day;
+   const info=document.createElement('div');
+   const title=document.createElement('div');title.className='day-title';title.textContent=quiz.title;
+   const sub=document.createElement('div');sub.className='sub';sub.textContent='Video quiz topic';
+   info.append(title,sub);row.append(badge,info);list.append(row);
+  }
+ }catch(error){list.innerHTML='<div class="state">Quiz topics are temporarily unavailable. Please try again later.</div>';}
+})();
+</script>
+</body>
+</html>
