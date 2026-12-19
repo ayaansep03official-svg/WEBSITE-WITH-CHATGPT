@@ -73,6 +73,7 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
    <div class="ticket-row"><div><small>Ticket ID</small><div class="ticket-value" id="createdTicketCode"></div></div><button class="copy-ticket" type="button" data-copy="createdTicketCode">📋 Copy Ticket ID</button></div>
    <div class="ticket-row"><div><small>Private Access Code</small><div class="ticket-value" id="createdAccessCode"></div></div><button class="copy-ticket" type="button" data-copy="createdAccessCode">📋 Copy Access Code</button></div>
    <button class="copy-ticket" type="button" id="copyBothTicketDetails" style="margin-top:12px">📋 Copy Both Details</button>
+   <button class="copy-ticket" type="button" id="downloadTicketDetails" style="margin-top:12px;margin-left:7px">⬇️ Download Ticket Details (.txt)</button>
    <p class="ticket-note">🔒 Keep your Access Code private. Anyone with both details may be able to view your support conversation. It cannot be recovered if lost.</p>
   </div>
   <div style="height:1px;background:var(--line);margin:22px 0"></div>
@@ -195,6 +196,7 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
   const button=event.target.closest('[data-copy]');
   if(button){const target=document.getElementById(button.dataset.copy);const original=button.textContent;const ok=await copyText(target.textContent.trim());button.textContent=ok?'✓ Copied!':'Select and copy manually';setTimeout(()=>button.textContent=original,1800);}
   if(event.target.closest('#copyBothTicketDetails')){const button=event.target.closest('#copyBothTicketDetails');const original=button.textContent;const ticket=document.getElementById('createdTicketCode').textContent.trim();const access=document.getElementById('createdAccessCode').textContent.trim();const ok=await copyText('Ticket ID: '+ticket+'\nAccess Code: '+access);button.textContent=ok?'✓ Both copied!':'Copy unavailable — copy each code';setTimeout(()=>button.textContent=original,1800);}
+  if(event.target.closest('#downloadTicketDetails')){const button=event.target.closest('#downloadTicketDetails');const ticket=document.getElementById('createdTicketCode').textContent.trim();const access=document.getElementById('createdAccessCode').textContent.trim();const contents='GENXULTRA CODING ZONE\\nSUPPORT TICKET DETAILS\\n\\nTicket ID: '+ticket+'\\nAccess Code: '+access+'\\n\\nIMPORTANT: Keep this file private. You need both codes to check your support reply. Anyone with these details may be able to view your support conversation.\\n';const blob=new Blob([contents],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='GenXultra-Support-Ticket-'+ticket+'.txt';link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);const original=button.textContent;button.textContent='✓ Download started!';setTimeout(()=>button.textContent=original,1800);}
  });
 })();
 (function(){
