@@ -28,6 +28,11 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
 @media(max-width:600px){.hero-premium{min-height:390px;padding:36px 16px}.symbol-code{left:3%;top:12%;font-size:1.5rem}.symbol-braces{right:3%;top:15%;font-size:1.8rem}.symbol-python{right:5%;bottom:8%;font-size:.9rem}.brain-3d{width:84px;height:84px;font-size:3rem;border-radius:25px}.hero-premium h1{font-size:clamp(2.15rem,10vw,3.3rem)}.hero{padding:30px 17px;border-radius:23px}.hero-icon{width:70px;height:70px;font-size:2.6rem;border-radius:21px}.wrap{width:min(100% - 26px,960px);padding-top:20px}.top{margin-bottom:42px}.brand{font-size:.9rem}.back,.theme-toggle{padding:9px 11px;font-size:.8rem}.stats{gap:8px}.stat{padding:14px 7px;border-radius:15px}.stat-value{font-size:1.45rem}.stat-label{font-size:.7rem}.panel{padding:0;border-radius:0}.panel-head{padding:15px;margin-bottom:14px}.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.day-group{padding:11px}.day-badge{min-width:90px;padding:9px 11px}.quiz-item{padding:9px}.open-tag{font-size:.64rem;padding:5px 8px}}
 @media(max-width:390px){.list{grid-template-columns:1fr}}\n@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
+
+.help-panel{max-width:760px;margin:34px auto 0;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--panel);box-shadow:var(--shadow);backdrop-filter:blur(16px)}
+.help-panel h2{margin:0 0 7px;font-size:1.25rem}.help-panel p{margin:0 0 15px;color:var(--muted);font-size:.9rem;line-height:1.6}
+.help-form{display:grid;gap:11px}.help-form input,.help-form textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--tile);color:var(--text);font:inherit;outline:none}.help-form textarea{min-height:115px;resize:vertical}.help-form input:focus,.help-form textarea:focus{border-color:var(--purple)}.help-submit{justify-self:start;padding:12px 19px;border:0;border-radius:12px;background:linear-gradient(110deg,#8747db,#168fae);color:white;font:800 .88rem inherit;cursor:pointer}.help-submit:disabled{opacity:.6;cursor:wait}.help-status{min-height:20px;color:var(--muted);font-size:.82rem}
+
 </style>
 </head>
 <body>
@@ -50,6 +55,19 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
   <div class="panel-head"><span class="brain" aria-hidden="true">🧠</span><div><h2>Daily Video Quizzes</h2><p>Watch the lesson, then answer in the YouTube comments.</p></div></div>
   <div class="list" id="quizList" aria-live="polite"><div class="state">Loading quiz topics…</div></div>
  </main>
+
+ <section class="help-panel" id="help">
+  <h2>🛟 Need Help?</h2>
+  <p>Having a problem with the website or a quiz? Describe it below and send it to our support team. Your message will be visible to the site admin.</p>
+  <form class="help-form" id="helpForm">
+   <input id="helpName" maxlength="60" placeholder="Your name (optional)" autocomplete="name" aria-label="Your name, optional">
+   <textarea id="helpMessage" maxlength="2000" minlength="10" required placeholder="Describe the problem you're facing..." aria-label="Describe your problem"></textarea>
+   <input id="helpWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px">
+   <button class="help-submit" id="helpSubmit" type="submit">Send Help Request ↗</button>
+   <div class="help-status" id="helpStatus" role="status" aria-live="polite"></div>
+  </form>
+ </section>
+
  <div class="foot">© GenXultra Coding Zone · Keep learning, one day at a time.</div>
 
 <script>
@@ -109,5 +127,28 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
  }
 })();
 </script>
+
+(function(){
+ const form=document.getElementById('helpForm');
+ if(!form)return;
+ const button=document.getElementById('helpSubmit');
+ const status=document.getElementById('helpStatus');
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const message=document.getElementById('helpMessage').value.trim();
+  const name=document.getElementById('helpName').value.trim();
+  const website=document.getElementById('helpWebsite').value;
+  if(message.length<10){status.textContent='Please describe the problem in at least 10 characters.';return;}
+  button.disabled=true;status.textContent='Sending your help request…';
+  try{
+   const response=await fetch('/api/help',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name,message,website})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'Could not send your request. Please try again.');
+   form.reset();status.textContent='✓ Your help request has been sent. Thank you!';
+  }catch(error){status.textContent=error.message||'Something went wrong. Please try again.';}
+  finally{button.disabled=false;}
+ });
+})();
+
 </body>
 </html>
