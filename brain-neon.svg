@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440" role="img" aria-labelledby="title desc">
+<title id="title">GenXultra glowing 3D brain</title><desc id="desc">A luminous violet and cyan brain with neural highlights and a floating holographic orbit.</desc>
+<defs>
+ <linearGradient id="brain" x1="90" y1="60" x2="420" y2="370" gradientUnits="userSpaceOnUse"><stop stop-color="#ff8be8"/><stop offset=".38" stop-color="#a66bff"/><stop offset=".72" stop-color="#477dff"/><stop offset="1" stop-color="#20e5ff"/></linearGradient>
+ <linearGradient id="edge" x1="110" y1="80" x2="410" y2="360" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd0ff"/><stop offset=".5" stop-color="#bd9aff"/><stop offset="1" stop-color="#5df5ff"/></linearGradient>
+ <radialGradient id="shine" cx="35%" cy="20%" r="80%"><stop stop-color="#fff" stop-opacity=".8"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10" result="b"/><feColorMatrix in="b" values="1 0 0 0 .25 0 1 0 0 .1 0 0 1 0 .8 0 0 0 1 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<ellipse cx="260" cy="218" rx="226" ry="105" fill="none" stroke="#8a6cff" stroke-width="3" opacity=".6" transform="rotate(-17 260 218)" filter="url(#glow)"/>
+<ellipse cx="260" cy="218" rx="210" ry="84" fill="none" stroke="#29dfff" stroke-width="2" opacity=".5" transform="rotate(18 260 218)"/>
+<path d="M259 102c-24-36-76-42-104-10-37-12-77 15-77 57-35 22-38 70-9 99-13 37 11 79 51 84 15 36 58 48 91 27 18 17 38 25 49 25V102Z" fill="url(#brain)" stroke="url(#edge)" stroke-width="5" filter="url(#glow)"/>
+<path d="M261 102c24-36 76-42 104-10 37-12 77 15 77 57 35 22 38 70 9 99 13 37-11 79-51 84-15 36-58 48-91 27-18 17-38 25-49 25V102Z" fill="url(#brain)" stroke="url(#edge)" stroke-width="5" filter="url(#glow)"/>
+<path d="M260 102v281" stroke="#f1d7ff" stroke-width="4" opacity=".85"/>
+<g fill="none" stroke="#f7d7ff" stroke-width="7" stroke-linecap="round" opacity=".8">
+<path d="M157 112c-28 13-34 39-17 58m-34 30c27-9 49 3 48 29m-37 44c30-17 57-5 58 22m9 47c22-24 44-21 58-5"/>
+<path d="M363 112c28 13 34 39 17 58m34 30c-27-9-49 3-48 29m37 44c-30-17-57-5-58 22m-9 47c-22-24-44-21-58-5"/>
+<path d="M191 91c-10 24 1 43 23 49m-58 9c-4 24 11 39 34 38m-30 51c20-7 39 4 41 27m-14 45c19-12 39-6 47 14"/>
+<path d="M329 91c10 24-1 43-23 49m58 9c4 24-11 39-34 38m30 51c-20-7-39 4-41 27m14 45c-19-12-39-6-47 14"/>
+</g>
+<path d="M112 142c35-45 84-57 133-39M407 142c-35-45-84-57-133-39" fill="none" stroke="#fff" stroke-width="9" opacity=".18" filter="url(#soft)"/>
+<path d="M260 385c-20 22-25 35-25 43h50c0-8-5-21-25-43Z" fill="#4aaaff" opacity=".8" filter="url(#glow)"/>
+<ellipse cx="260" cy="430" rx="115" ry="9" fill="#2cdcff" opacity=".35" filter="url(#soft)"/>
+<circle cx="88" cy="215" r="6" fill="#ff9bed" filter="url(#glow)"/><circle cx="432" cy="196" r="5" fill="#45eaff" filter="url(#glow)"/>
+<path d="M120 340l20-13m260-13 18 14M185 65l8-17m140 17-8-17" stroke="#7feeff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+<path d="M90 190c-13-11-19-10-27-2m368 71c13 10 20 8 27 0" stroke="#a98cff" stroke-width="3" fill="none" opacity=".8"/>
+</svg>
