@@ -57,14 +57,20 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
   <div class="panel-head"><span class="brain" aria-hidden="true">🧠</span><div><h2>Daily Video Quizzes</h2><p>Watch the lesson, then answer in the YouTube comments.</p></div></div>
   <div class="list" id="quizList" aria-live="polite"><div class="state">Loading quiz topics…</div></div>
  </main>
- <div class="foot">© GenXultra Coding Zone · Keep learning, one day at a time.</div>\n <div class="ai-assistant-area"><button class="ai-assistant-btn" id="aiAssistantBtn" type="button"><span aria-hidden="true">✦</span> AI Assistant <span aria-hidden="true">↗</span></button></div>\n <div class="ai-coming-soon" id="aiComingSoon" role="status" aria-live="polite">🤖 AI Assistant — Coming Soon!</div>
+ <div class="foot">© GenXultra Coding Zone · Keep learning, one day at a time.</div>
+ <div class="ai-assistant-area"><button class="ai-assistant-btn" id="aiAssistantBtn" type="button"><span aria-hidden="true">✦</span> AI Assistant <span aria-hidden="true">↗</span></button></div>
+ <div class="ai-coming-soon" id="aiComingSoon" role="status" aria-live="polite">🤖 AI Assistant — Coming Soon!</div>
 </div>
 <script>
 (function(){
  const root=document.documentElement,button=document.getElementById('themeToggle');
  let saved='dark';try{saved=localStorage.getItem('gx-quiz-theme')||'dark';}catch{}
  function setTheme(theme){root.dataset.theme=theme;button.textContent=theme==='dark'?'☀️ Light':'🌙 Dark';button.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');try{localStorage.setItem('gx-quiz-theme',theme);}catch{}}
- setTheme(saved==='light'?'light':'dark');\n const aiButton=document.getElementById('aiAssistantBtn');\n const comingSoon=document.getElementById('aiComingSoon');\n let noticeTimer;\n aiButton.addEventListener('click',()=>{comingSoon.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>comingSoon.classList.remove('show'),2600);});
+ setTheme(saved==='light'?'light':'dark');
+ const aiButton=document.getElementById('aiAssistantBtn');
+ const comingSoon=document.getElementById('aiComingSoon');
+ let noticeTimer;
+ aiButton.addEventListener('click',()=>{comingSoon.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>comingSoon.classList.remove('show'),2600);});
  button.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));
 })();
 (async function(){
