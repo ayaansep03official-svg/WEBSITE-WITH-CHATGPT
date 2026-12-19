@@ -17,7 +17,7 @@ function json(data, status = 200, extraHeaders = {}) {
 function b64url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(binary).replace(/=/g, "").replaceAll("+", "-").replaceAll("/", "_");
 }
 function fromB64url(value) {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
