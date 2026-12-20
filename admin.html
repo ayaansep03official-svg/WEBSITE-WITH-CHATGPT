@@ -33,15 +33,15 @@ button,.btn{display:inline-flex;justify-content:center;align-items:center;gap:8p
 <section class="panel hidden" id="listPanel"><div class="eyebrow">// published topics</div><h2 style="margin:8px 0 4px">Your Quiz Days</h2><p>Edit a day by selecting it above, or remove it from the public list.</p><div id="quizList"></div></section>
 <section class="panel hidden" id="questionsPanel">
  <div class="eyebrow">// multiple-choice question builder</div><h2 style="margin:8px 0 4px">Add Questions to a Quiz</h2>
- <p>Select a published quiz, then add as many questions as needed. Answers are not collected on this website—students will reply in the linked YouTube comments.</p>
+ <p>Select a published quiz, then add as many questions as needed. All four options are optional—leave any option blank if that question does not need choices. Answers are not collected on this website.</p>
  <form id="questionForm">
   <label for="questionQuiz">Choose quiz topic</label><select id="questionQuiz" required></select>
   <label for="questionText">Question</label><textarea id="questionText" maxlength="1000" required placeholder="Python-এ Variable কী কাজে ব্যবহার করা হয়?" style="width:100%;min-height:85px;padding:14px;border-radius:13px;border:1px solid var(--line);background:#0b1030;color:var(--text);font:inherit"></textarea>
   <div class="row">
-   <div><label for="optionA">Option A</label><input id="optionA" maxlength="300" required placeholder="Internet চালু করতে"></div>
-   <div><label for="optionB">Option B</label><input id="optionB" maxlength="300" required placeholder="File Delete করতে"></div>
-   <div><label for="optionC">Option C</label><input id="optionC" maxlength="300" required placeholder="Data সংরক্ষণ করতে"></div>
-   <div><label for="optionD">Option D</label><input id="optionD" maxlength="300" required placeholder="Computer বন্ধ করতে"></div>
+   <div><label for="optionA">Option A <span style="color:var(--muted);font-weight:500">(Optional)</span></label><input id="optionA" maxlength="300" placeholder="Option A (if needed)"></div>
+   <div><label for="optionB">Option B <span style="color:var(--muted);font-weight:500">(Optional)</span></label><input id="optionB" maxlength="300" placeholder="Option B (if needed)"></div>
+   <div><label for="optionC">Option C <span style="color:var(--muted);font-weight:500">(Optional)</span></label><input id="optionC" maxlength="300" placeholder="Option C (if needed)"></div>
+   <div><label for="optionD">Option D <span style="color:var(--muted);font-weight:500">(Optional)</span></label><input id="optionD" maxlength="300" placeholder="Option D (if needed)"></div>
   </div>
   <div class="actions"><button type="submit" id="saveQuestionBtn">＋ Add Question</button><button type="button" class="secondary" id="clearQuestionBtn">Clear</button></div>
  </form>
@@ -108,7 +108,7 @@ function renderQuestions(){
  if(!quiz){box.textContent='Add a quiz topic first.';return;}
  const questions=quiz.questions||[];
  if(!questions.length){box.textContent='No questions added to this quiz yet.';return;}
- questions.forEach((item,index)=>{const card=document.createElement('div');card.className='help-ticket';const title=document.createElement('strong');title.textContent=(index+1)+'. '+item.question_text;card.append(title);['a','b','c','d'].forEach(letter=>{const p=document.createElement('p');p.style.margin='7px 0 0';p.textContent=letter.toUpperCase()+'. '+item['option_'+letter];card.append(p);});const del=document.createElement('button');del.className='danger';del.textContent='Delete question';del.style.marginTop='12px';del.addEventListener('click',async()=>{if(!confirm('Delete this question?'))return;try{await api('/api/quizzes?questionId='+item.id,{method:'DELETE'});await refresh();status('questionStatus','Question deleted.');}catch(e){status('questionStatus',e.message,true);}});card.append(del);box.append(card);});
+ questions.forEach((item,index)=>{const card=document.createElement('div');card.className='help-ticket';const title=document.createElement('strong');title.textContent=(index+1)+'. '+item.question_text;card.append(title);['a','b','c','d'].forEach(letter=>{const value=item['option_'+letter];if(value){const p=document.createElement('p');p.style.margin='7px 0 0';p.textContent=letter.toUpperCase()+'. '+value;card.append(p);}});const del=document.createElement('button');del.className='danger';del.textContent='Delete question';del.style.marginTop='12px';del.addEventListener('click',async()=>{if(!confirm('Delete this question?'))return;try{await api('/api/quizzes?questionId='+item.id,{method:'DELETE'});await refresh();status('questionStatus','Question deleted.');}catch(e){status('questionStatus',e.message,true);}});card.append(del);box.append(card);});
 }
 $('questionQuiz').addEventListener('change',renderQuestions);
 $('questionForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('saveQuestionBtn');btn.disabled=true;try{await api('/api/quizzes',{method:'POST',body:JSON.stringify({action:'saveQuestion',quizId:$('questionQuiz').value,question:$('questionText').value,optionA:$('optionA').value,optionB:$('optionB').value,optionC:$('optionC').value,optionD:$('optionD').value})});$('questionText').value='';['A','B','C','D'].forEach(x=>$('option'+x).value='');await refresh();status('questionStatus','Question added and published!');}catch(e){status('questionStatus',e.message,true);}finally{btn.disabled=false;}});
