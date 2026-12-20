@@ -31,6 +31,23 @@ button,.btn{display:inline-flex;justify-content:center;align-items:center;gap:8p
 <section class="panel hidden" id="dashboard"><div class="eyebrow">// quiz manager</div><h1>Manage Day Quizzes</h1><p>Add as many quiz topics as you need under each day. Each quiz can have its own YouTube video link.</p>
 <form id="quizForm"><input type="hidden" id="editId"><div class="row"><div><label for="day">Choose day</label><select id="day" required></select><div style="margin-top:17px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:rgba(168,85,247,.09);font-size:13px;font-weight:700;color:#d8b4fe">🐍 Topic: Python</div></div><div><label for="title">Quiz title / topic</label><input id="title" maxlength="100" required placeholder="Say Hello with Python"></div></div><label for="videoUrl">YouTube video URL</label><input id="videoUrl" type="url" maxlength="500" required placeholder="https://www.youtube.com/watch?v=..."><p style="font-size:12px;margin:7px 0 0">Paste the public YouTube video link for this quiz.</p><div class="actions"><button type="submit" id="saveBtn">Save Quiz</button><button type="button" class="secondary" id="clearBtn">Clear</button><button type="button" class="secondary" id="logoutBtn" style="margin-left:auto">Log Out</button></div></form><div class="status" id="saveStatus" role="status"></div></section>
 <section class="panel hidden" id="listPanel"><div class="eyebrow">// published topics</div><h2 style="margin:8px 0 4px">Your Quiz Days</h2><p>Edit a day by selecting it above, or remove it from the public list.</p><div id="quizList"></div></section>
+<section class="panel hidden" id="questionsPanel">
+ <div class="eyebrow">// multiple-choice question builder</div><h2 style="margin:8px 0 4px">Add Questions to a Quiz</h2>
+ <p>Select a published quiz, then add as many questions as needed. Answers are not collected on this website—students will reply in the linked YouTube comments.</p>
+ <form id="questionForm">
+  <label for="questionQuiz">Choose quiz topic</label><select id="questionQuiz" required></select>
+  <label for="questionText">Question</label><textarea id="questionText" maxlength="1000" required placeholder="Python-এ Variable কী কাজে ব্যবহার করা হয়?" style="width:100%;min-height:85px;padding:14px;border-radius:13px;border:1px solid var(--line);background:#0b1030;color:var(--text);font:inherit"></textarea>
+  <div class="row">
+   <div><label for="optionA">Option A</label><input id="optionA" maxlength="300" required placeholder="Internet চালু করতে"></div>
+   <div><label for="optionB">Option B</label><input id="optionB" maxlength="300" required placeholder="File Delete করতে"></div>
+   <div><label for="optionC">Option C</label><input id="optionC" maxlength="300" required placeholder="Data সংরক্ষণ করতে"></div>
+   <div><label for="optionD">Option D</label><input id="optionD" maxlength="300" required placeholder="Computer বন্ধ করতে"></div>
+  </div>
+  <div class="actions"><button type="submit" id="saveQuestionBtn">＋ Add Question</button><button type="button" class="secondary" id="clearQuestionBtn">Clear</button></div>
+ </form>
+ <div class="status" id="questionStatus" role="status"></div>
+ <h3 style="margin:22px 0 8px">Questions in selected quiz</h3><div id="questionList"></div>
+</section>
 
 <section class="panel hidden" id="helpPanel">
  <div class="eyebrow">// user support inbox</div><h2 style="margin:8px 0 4px">Help User</h2>
@@ -43,14 +60,14 @@ button,.btn{display:inline-flex;justify-content:center;align-items:center;gap:8p
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const loginPanel=$('loginPanel'),dashboard=$('dashboard'),listPanel=$('listPanel'),helpPanel=$('helpPanel');
+const loginPanel=$('loginPanel'),dashboard=$('dashboard'),listPanel=$('listPanel'),questionsPanel=$('questionsPanel'),helpPanel=$('helpPanel');
 for(let n=1;n<=365;n++){const o=document.createElement('option');o.value=n;o.textContent='Day '+n;$('day').append(o);}
 let quizzes=[];
 function status(id,msg,error=false){$(id).textContent=msg;$(id).style.color=error?'#fca5a5':'#c4b5fd';}
 async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});const d=await r.json().catch(()=>({error:'Unexpected server response.'}));if(!r.ok)throw new Error(d.error||'Request failed.');return d;}
-function showAdmin(on){loginPanel.classList.toggle('hidden',on);dashboard.classList.toggle('hidden',!on);listPanel.classList.toggle('hidden',!on);helpPanel.classList.toggle('hidden',!on);}
+function showAdmin(on){loginPanel.classList.toggle('hidden',on);dashboard.classList.toggle('hidden',!on);listPanel.classList.toggle('hidden',!on);questionsPanel.classList.toggle('hidden',!on);helpPanel.classList.toggle('hidden',!on);}
 async function refresh(){const data=await api('/api/quizzes');if(!data.authenticated){showAdmin(false);return;}quizzes=data.quizzes||[];showAdmin(true);render();await loadHelpRequests();}
-function render(){const box=$('quizList');box.replaceChildren();if(!quizzes.length){const p=document.createElement('p');p.textContent='No quiz topics added yet.';box.append(p);return;}quizzes.forEach(q=>{const row=document.createElement('div');row.className='quizrow';const day=document.createElement('span');day.className='day';day.textContent='DAY '+q.day+' · #'+q.id;const title=document.createElement('span');title.className='qtitle';title.textContent='🐍 Python · '+q.title;const video=q.video_url?document.createElement('a'):null;if(video){video.href=q.video_url;video.target='_blank';video.rel='noopener noreferrer';video.textContent='Open video';video.className='back';row.append(day,title,video);}const actions=document.createElement('div');actions.className='qactions';const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.addEventListener('click',()=>{$('editId').value=q.id;$('day').value=q.day;$('title').value=q.title;$('videoUrl').value=q.video_url||'';$('saveBtn').textContent='Update Quiz';$('title').focus();$('saveStatus').textContent='Editing Day '+q.day+' · '+q.title;});const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.addEventListener('click',async()=>{if(!confirm('Delete this quiz: '+q.title+'?'))return;try{await api('/api/quizzes?id='+q.id,{method:'DELETE'});await refresh();status('saveStatus','Quiz deleted.');}catch(e){status('saveStatus',e.message,true);}});actions.append(edit,del);if(!video)row.append(day,title);row.append(actions);box.append(row);});}
+function render(){const box=$('quizList');box.replaceChildren();const selector=$('questionQuiz');const oldValue=selector.value;selector.replaceChildren();quizzes.forEach(q=>{const opt=document.createElement('option');opt.value=q.id;opt.textContent='Day '+q.day+' — '+q.title;selector.append(opt);});if(oldValue&&quizzes.some(q=>String(q.id)===oldValue))selector.value=oldValue;renderQuestions();if(!quizzes.length){const p=document.createElement('p');p.textContent='No quiz topics added yet.';box.append(p);return;}quizzes.forEach(q=>{const row=document.createElement('div');row.className='quizrow';const day=document.createElement('span');day.className='day';day.textContent='DAY '+q.day+' · #'+q.id;const title=document.createElement('span');title.className='qtitle';title.textContent='🐍 Python · '+q.title;const video=q.video_url?document.createElement('a'):null;if(video){video.href=q.video_url;video.target='_blank';video.rel='noopener noreferrer';video.textContent='Open video';video.className='back';row.append(day,title,video);}const actions=document.createElement('div');actions.className='qactions';const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.addEventListener('click',()=>{$('editId').value=q.id;$('day').value=q.day;$('title').value=q.title;$('videoUrl').value=q.video_url||'';$('saveBtn').textContent='Update Quiz';$('title').focus();$('saveStatus').textContent='Editing Day '+q.day+' · '+q.title;});const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.addEventListener('click',async()=>{if(!confirm('Delete this quiz: '+q.title+'?'))return;try{await api('/api/quizzes?id='+q.id,{method:'DELETE'});await refresh();status('saveStatus','Quiz deleted.');}catch(e){status('saveStatus',e.message,true);}});actions.append(edit,del);if(!video)row.append(day,title);row.append(actions);box.append(row);});}
 
 async function loadHelpRequests(){
  const box=$('helpRequests');box.replaceChildren();$('helpAdminStatus').textContent='Loading help requests…';
@@ -86,6 +103,16 @@ async function loadHelpRequests(){
   }
  }catch(error){$('helpAdminStatus').textContent=error.message||'Could not load help requests.';}
 }
+function renderQuestions(){
+ const box=$('questionList');box.replaceChildren();const quiz=quizzes.find(q=>String(q.id)===$('questionQuiz').value);
+ if(!quiz){box.textContent='Add a quiz topic first.';return;}
+ const questions=quiz.questions||[];
+ if(!questions.length){box.textContent='No questions added to this quiz yet.';return;}
+ questions.forEach((item,index)=>{const card=document.createElement('div');card.className='help-ticket';const title=document.createElement('strong');title.textContent=(index+1)+'. '+item.question_text;card.append(title);['a','b','c','d'].forEach(letter=>{const p=document.createElement('p');p.style.margin='7px 0 0';p.textContent=letter.toUpperCase()+'. '+item['option_'+letter];card.append(p);});const del=document.createElement('button');del.className='danger';del.textContent='Delete question';del.style.marginTop='12px';del.addEventListener('click',async()=>{if(!confirm('Delete this question?'))return;try{await api('/api/quizzes?questionId='+item.id,{method:'DELETE'});await refresh();status('questionStatus','Question deleted.');}catch(e){status('questionStatus',e.message,true);}});card.append(del);box.append(card);});
+}
+$('questionQuiz').addEventListener('change',renderQuestions);
+$('questionForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('saveQuestionBtn');btn.disabled=true;try{await api('/api/quizzes',{method:'POST',body:JSON.stringify({action:'saveQuestion',quizId:$('questionQuiz').value,question:$('questionText').value,optionA:$('optionA').value,optionB:$('optionB').value,optionC:$('optionC').value,optionD:$('optionD').value})});$('questionText').value='';['A','B','C','D'].forEach(x=>$('option'+x).value='');await refresh();status('questionStatus','Question added and published!');}catch(e){status('questionStatus',e.message,true);}finally{btn.disabled=false;}});
+$('clearQuestionBtn').addEventListener('click',()=>{$('questionForm').reset();$('questionStatus').textContent='';});
 $('refreshHelpBtn').addEventListener('click',loadHelpRequests);
 
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;status('loginStatus','Signing in…');try{await api('/api/quizzes',{method:'POST',body:JSON.stringify({action:'login',password:$('password').value})});$('password').value='';await refresh();status('saveStatus','You are signed in.');}catch(e){status('loginStatus',e.message,true);}finally{$('loginBtn').disabled=false;}});
