@@ -69,7 +69,12 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
   </form>
   <div class="ticket-result" id="ticketResult" aria-live="polite">
    <h3>✅ Your support request has been sent!</h3>
-   <p>Your ticket is automatically saved in this browser. Open <strong>My Support Tickets</strong> below anytime to check the admin's reply—no codes to copy or remember.</p>
+   <p>Your ticket is saved in this browser. Keep these details private in case you need to access it from another device.</p>
+   <div style="display:grid;gap:12px;margin-top:14px">
+    <div><strong>Ticket ID</strong><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><code id="newTicketCode" style="flex:1;min-width:180px;padding:11px;border-radius:9px;background:var(--tile);overflow-wrap:anywhere"></code><button class="help-submit" type="button" data-copy="newTicketCode">Copy ID</button></div></div>
+    <div><strong>Private Access Code</strong><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><code id="newAccessCode" style="flex:1;min-width:180px;padding:11px;border-radius:9px;background:var(--tile);overflow-wrap:anywhere"></code><button class="help-submit" type="button" data-copy="newAccessCode">Copy Code</button></div></div>
+   </div>
+   <div class="help-status" id="ticketCopyStatus" role="status" aria-live="polite"></div>
   </div>
   <div style="height:1px;background:var(--line);margin:22px 0"></div>
   <h3 style="margin:0 0 7px">📬 My Support Tickets</h3>
@@ -163,12 +168,15 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
    const response=await fetch('/api/quizzes/help',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name,message,website})});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||'Could not send your request. Please try again.');
+   if(!/^[A-F0-9]{8}$/.test(data.ticketCode||'')||!/^[a-f0-9]{24}$/.test(data.accessCode||''))throw new Error('The server did not return valid ticket details. Please contact the site admin before sending the request again.');
    form.reset();
-   if(!window.gxSaveSupportTicket||!window.gxSaveSupportTicket(data.ticketCode,data.accessCode))throw new Error('Your request was sent, but this browser could not save the ticket. Please allow site storage and keep the ticket details from the previous download if available.');
+   document.getElementById('newTicketCode').textContent=data.ticketCode;
+   document.getElementById('newAccessCode').textContent=data.accessCode;
    document.getElementById('ticketResult').style.display='block';
-   status.textContent='✓ Help request sent and saved in this browser!';
+   const saved=!!(window.gxSaveSupportTicket&&window.gxSaveSupportTicket(data.ticketCode,data.accessCode));
+   status.textContent=saved?'✓ Help request sent and saved in this browser!':'✓ Request sent. Copy and keep both ticket details because browser storage was unavailable.';
    document.getElementById('ticketResult').scrollIntoView({behavior:'smooth',block:'nearest'});
-   document.getElementById('refreshSupportTickets').click();
+   if(saved)document.getElementById('refreshSupportTickets').click();
   }catch(error){status.textContent=error.message||'Something went wrong. Please try again.';}
   finally{button.disabled=false;}
  });
@@ -218,6 +226,21 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
   items.unshift({ticketCode,accessCode,savedAt:new Date().toISOString()});
   return saveTickets(items);
  };
+ document.querySelectorAll('[data-copy]').forEach(button=>{
+  button.addEventListener('click',async()=>{
+   const target=document.getElementById(button.dataset.copy);
+   const value=target?.textContent||'';
+   if(!value)return;
+   try{
+    await navigator.clipboard.writeText(value);
+    document.getElementById('ticketCopyStatus').textContent='Copied successfully.';
+   }catch{
+    const range=document.createRange();range.selectNodeContents(target);
+    const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+    document.getElementById('ticketCopyStatus').textContent='Select the highlighted text and copy it manually.';
+   }
+  });
+ });
  refresh.addEventListener('click',loadTickets);
  loadTickets();
 })();
