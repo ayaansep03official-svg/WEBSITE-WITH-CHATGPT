@@ -60,7 +60,10 @@ export async function onRequest({ request, env }) {
   if (request.method === "GET") {
     try {
       const rows = await env.QUIZ_DB.prepare("SELECT id, day, title, category, video_url FROM quizzes ORDER BY day ASC, id ASC").all();
-      return json({ quizzes: rows.results || [], authenticated });
+      const questionRows = await env.QUIZ_DB.prepare("SELECT id, quiz_id, question_text, option_a, option_b, option_c, option_d, sort_order FROM quiz_questions ORDER BY quiz_id ASC, sort_order ASC, id ASC").all();
+      const questions = questionRows.results || [];
+      const quizzes = (rows.results || []).map(q => ({...q, questions: questions.filter(item => item.quiz_id === q.id)}));
+      return json({ quizzes, authenticated });
     } catch { return json({ error: "Unable to load quizzes. Check the D1 table setup." }, 503); }
   }
   if (!sameOrigin(request)) return json({ error: "Request origin not allowed." }, 403);
@@ -87,6 +90,22 @@ export async function onRequest({ request, env }) {
       return json({ ok: true }, 200, { "set-cookie": cookieHeader("", 0) });
     }
     if (!authenticated) return json({ error: "Admin login required." }, 401);
+    if (body?.action === "saveQuestion") {
+      const quizId = Number(body.quizId);
+      const question = typeof body.question === "string" ? body.question.trim() : "";
+      const options = ["a","b","c","d"].map(k => typeof body["option"+k.toUpperCase()] === "string" ? body["option"+k.toUpperCase()].trim() : "");
+      if (!Number.isInteger(quizId) || quizId < 1) return json({ error: "Choose a quiz first." }, 400);
+      if (!question || question.length > 1000) return json({ error: "Question must be between 1 and 1,000 characters." }, 400);
+      if (options.some(x => !x || x.length > 300)) return json({ error: "Enter all four options (maximum 300 characters each)." }, 400);
+      try {
+        const parent = await env.QUIZ_DB.prepare("SELECT id FROM quizzes WHERE id = ?").bind(quizId).first();
+        if (!parent) return json({ error: "Selected quiz was not found." }, 404);
+        const count = await env.QUIZ_DB.prepare("SELECT COUNT(*) AS total FROM quiz_questions WHERE quiz_id = ?").bind(quizId).first();
+        const sortOrder = Number(count?.total || 0) + 1;
+        await env.QUIZ_DB.prepare("INSERT INTO quiz_questions (quiz_id, question_text, option_a, option_b, option_c, option_d, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(quizId, question, ...options, sortOrder).run();
+        return json({ ok: true });
+      } catch { return json({ error: "Could not save question. Check the quiz questions migration." }, 503); }
+    }
     if (body?.action !== "save") return json({ error: "Unknown action." }, 400);
     const id = body.id == null || body.id === "" ? null : Number(body.id);
     const day = Number(body.day);
@@ -113,6 +132,14 @@ export async function onRequest({ request, env }) {
 
   if (request.method === "DELETE") {
     if (!authenticated) return json({ error: "Admin login required." }, 401);
+    if (url.searchParams.has("questionId")) {
+      const questionId = Number(url.searchParams.get("questionId"));
+      if (!Number.isInteger(questionId) || questionId < 1) return json({ error: "Invalid question." }, 400);
+      try {
+        await env.QUIZ_DB.prepare("DELETE FROM quiz_questions WHERE id = ?").bind(questionId).run();
+        return json({ ok: true });
+      } catch { return json({ error: "Could not delete question." }, 503); }
+    }
     const id = Number(url.searchParams.get("id"));
     if (!Number.isInteger(id) || id < 1) return json({ error: "Invalid quiz record." }, 400);
     try {
