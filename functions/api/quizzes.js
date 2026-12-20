@@ -96,13 +96,13 @@ export async function onRequest({ request, env }) {
       const options = ["a","b","c","d"].map(k => typeof body["option"+k.toUpperCase()] === "string" ? body["option"+k.toUpperCase()].trim() : "");
       if (!Number.isInteger(quizId) || quizId < 1) return json({ error: "Choose a quiz first." }, 400);
       if (!question || question.length > 1000) return json({ error: "Question must be between 1 and 1,000 characters." }, 400);
-      if (options.some(x => !x || x.length > 300)) return json({ error: "Enter all four options (maximum 300 characters each)." }, 400);
+      if (options.some(x => x.length > 300)) return json({ error: "Each option must be 300 characters or fewer." }, 400);
       try {
         const parent = await env.QUIZ_DB.prepare("SELECT id FROM quizzes WHERE id = ?").bind(quizId).first();
         if (!parent) return json({ error: "Selected quiz was not found." }, 404);
         const count = await env.QUIZ_DB.prepare("SELECT COUNT(*) AS total FROM quiz_questions WHERE quiz_id = ?").bind(quizId).first();
         const sortOrder = Number(count?.total || 0) + 1;
-        await env.QUIZ_DB.prepare("INSERT INTO quiz_questions (quiz_id, question_text, option_a, option_b, option_c, option_d, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(quizId, question, ...options, sortOrder).run();
+        await env.QUIZ_DB.prepare("INSERT INTO quiz_questions (quiz_id, question_text, option_a, option_b, option_c, option_d, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(quizId, question, ...options.map(x => x || null), sortOrder).run();
         return json({ ok: true });
       } catch { return json({ error: "Could not save question. Check the quiz questions migration." }, 503); }
     }
