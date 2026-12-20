@@ -127,7 +127,7 @@ header{text-align:center;margin-bottom:30px}.hero{position:relative;isolation:is
      questions.forEach((q,index)=>{
       const qbox=document.createElement('section');qbox.style.cssText='padding:13px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--tile)';
       const question=document.createElement('strong');question.textContent=(index+1)+'. '+q.question_text;question.style.cssText='display:block;line-height:1.6';qbox.append(question);
-      ['a','b','c','d'].forEach(letter=>{const option=document.createElement('div');option.textContent=letter.toUpperCase()+'. '+q['option_'+letter];option.style.cssText='margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--bg);line-height:1.5';qbox.append(option);});
+      ['a','b','c','d'].forEach(letter=>{const value=q['option_'+letter];if(value){const option=document.createElement('div');option.textContent=letter.toUpperCase()+'. '+value;option.style.cssText='margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--bg);line-height:1.5';qbox.append(option);}});
       body.append(qbox);
      });
     }else{
