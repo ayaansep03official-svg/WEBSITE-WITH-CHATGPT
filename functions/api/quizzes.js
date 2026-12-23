@@ -53,6 +53,16 @@ function cookieHeader(value, maxAge) {
   return COOKIE + "=" + value + "; Path=/api/quizzes; HttpOnly; Secure; SameSite=Strict; Max-Age=" + maxAge;
 }
 
+// Failed admin logins: 5 attempts per IP in a 15-minute window,
+// followed by a 15-minute cooldown. Only a keyed hash of the IP is stored.
+async function adminRateLimitKey(request, secret) {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) return null; // Fail closed if the trusted Cloudflare IP header is absent.
+  const bytes = new TextEncoder().encode(secret + "|" + ip);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+}
+
 export async function onRequest({ request, env }) {
   if (!env.QUIZ_DB) return json({ error: "Quiz database is not configured." }, 503);
   const url = new URL(request.url);
@@ -77,10 +87,55 @@ export async function onRequest({ request, env }) {
         return json({ error: "Admin secrets are not configured in Cloudflare." }, 503);
       }
       const supplied = typeof body.password === "string" ? body.password : "";
+      const now = Date.now();
+      const windowMs = 15 * 60 * 1000;
+      const lockoutMs = 15 * 60 * 1000;
+      const maxAttempts = 5;
+      let rateKey;
+      try {
+        rateKey = await adminRateLimitKey(request, env.QUIZ_ADMIN_SECRET);
+        if (!rateKey) return json({ error: "Secure login protection is unavailable. Please try again later." }, 503);
+        await env.QUIZ_DB.prepare(
+          "CREATE TABLE IF NOT EXISTS admin_login_limits (ip_hash TEXT PRIMARY KEY, window_started INTEGER NOT NULL, attempts INTEGER NOT NULL, blocked_until INTEGER NOT NULL DEFAULT 0)"
+        ).run();
+        await env.QUIZ_DB.prepare(
+          "DELETE FROM admin_login_limits WHERE window_started < ? AND blocked_until < ?"
+        ).bind(now - 24 * 60 * 60 * 1000, now).run();
+        const current = await env.QUIZ_DB.prepare(
+          "SELECT blocked_until FROM admin_login_limits WHERE ip_hash = ?"
+        ).bind(rateKey).first();
+        if (Number(current?.blocked_until || 0) > now) {
+          const retryAfter = Math.max(1, Math.ceil((Number(current.blocked_until) - now) / 1000));
+          return json({ error: "Too many failed attempts. Please try again later." }, 429, { "retry-after": String(retryAfter) });
+        }
+      } catch {
+        return json({ error: "Secure login protection is temporarily unavailable." }, 503);
+      }
+
       const digest = async value => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
       const [a, b] = await Promise.all([digest(supplied), digest(env.QUIZ_ADMIN_PASSWORD)]);
       let diff = 0; for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-      if (diff !== 0) return json({ error: "Incorrect admin password." }, 401);
+      if (diff !== 0) {
+        try {
+          await env.QUIZ_DB.prepare(
+            "INSERT INTO admin_login_limits (ip_hash, window_started, attempts, blocked_until) VALUES (?, ?, 1, 0) ON CONFLICT(ip_hash) DO UPDATE SET window_started = CASE WHEN admin_login_limits.window_started <= ? THEN excluded.window_started ELSE admin_login_limits.window_started END, attempts = CASE WHEN admin_login_limits.window_started <= ? THEN 1 ELSE admin_login_limits.attempts + 1 END, blocked_until = CASE WHEN admin_login_limits.window_started <= ? THEN 0 WHEN admin_login_limits.attempts + 1 >= ? THEN ? ELSE admin_login_limits.blocked_until END"
+          ).bind(rateKey, now, now - windowMs, now - windowMs, now - windowMs, maxAttempts, now + lockoutMs).run();
+          const updated = await env.QUIZ_DB.prepare(
+            "SELECT blocked_until FROM admin_login_limits WHERE ip_hash = ?"
+          ).bind(rateKey).first();
+          if (Number(updated?.blocked_until || 0) > now) {
+            return json({ error: "Too many failed attempts. Please try again later." }, 429, { "retry-after": String(Math.max(1, Math.ceil((Number(updated.blocked_until) - now) / 1000))) });
+          }
+        } catch {
+          return json({ error: "Secure login protection is temporarily unavailable." }, 503);
+        }
+        return json({ error: "Incorrect admin password." }, 401);
+      }
+      try {
+        await env.QUIZ_DB.prepare("DELETE FROM admin_login_limits WHERE ip_hash = ?").bind(rateKey).run();
+      } catch {
+        return json({ error: "Secure login protection is temporarily unavailable." }, 503);
+      }
       const payload = b64url(new TextEncoder().encode(JSON.stringify({ exp: Date.now() + 8 * 60 * 60 * 1000 })));
       const signature = b64url(await hmac(env.QUIZ_ADMIN_SECRET, payload));
       return json({ ok: true }, 200, { "set-cookie": cookieHeader(payload + "." + signature, 8 * 60 * 60) });
